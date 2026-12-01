@@ -136,21 +136,53 @@ async function postOzan(path) {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'AlveraKuyumculuk/1.0' },
     body: 'select=true',
-    signal: AbortSignal.timeout(5000)
+    signal: AbortSignal.timeout(3500)
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json())?.data;
 }
 
 // Hata veya geçersiz veri sessizce ilk kaynağa döner; PRICES_OZAN=off ile tamamen kapatılabilir.
+// İkinci kaynağı yormamak için: başarılı yanıt 20 sn yeniden kullanılır; yanıt gelmezse 2 dk hiç denenmez
+// (her fiyat isteği zaman aşımını beklemesin). Bu sürede fiyatlar ilk kaynağın has/eski seri değerleriyle hesaplanır.
+const OZAN_REUSE = 20 * 1000;
+const OZAN_BACKOFF = 2 * 60 * 1000;
+const ozanState = { value: null, at: 0, downUntil: 0 };
+export function resetOzanState() { ozanState.value = null; ozanState.at = 0; ozanState.downUntil = 0; }
+
 export async function fetchOzan() {
   if (process.env.PRICES_OZAN === 'off') return null;
+  const now = Date.now();
+  if (ozanState.value && now - ozanState.at < OZAN_REUSE) return ozanState.value;
+  if (now < ozanState.downUntil) return null;
   const [gold, sarrafiye] = await Promise.allSettled([postOzan('goldpagedataredis.php'), postOzan('onlinesarrafiyetlpagedataredis.php')]);
   for (const result of [gold, sarrafiye]) if (result.status === 'rejected') console.error('[prices] ikinci kaynak', result.reason?.message);
+  if (gold.status === 'rejected' && sarrafiye.status === 'rejected') { ozanState.downUntil = Date.now() + OZAN_BACKOFF; return null; }
   const has = gold.status === 'fulfilled' ? ozanRow(gold.value, 'HAS ALTIN /TL') : null;
   const table = sarrafiye.status === 'fulfilled' ? sarrafiye.value : null;
   // Çeyrek, yarım, teklik ve ata ESKİ seriden (E.) alınır; eski satır yoksa yeni seriye değil ilk kaynağa dönülür.
-  return { has, sarrafiye: { PC: ozanRow(table, 'E. Çeyrek'), PY: ozanRow(table, 'E. Yarım'), PT: ozanRow(table, 'E. Teklik'), PA: ozanRow(table, 'E. Ata Lira') } };
+  const value = { has, sarrafiye: { PC: ozanRow(table, 'E. Çeyrek'), PY: ozanRow(table, 'E. Yarım'), PT: ozanRow(table, 'E. Teklik'), PA: ozanRow(table, 'E. Ata Lira') } };
+  if (gold.status === 'fulfilled' && sarrafiye.status === 'fulfilled') { ozanState.value = value; ozanState.at = Date.now(); }
+  return value;
+}
+
+// İlk kaynağın has (HH_T) ve eski seri sarrafiye (EC/EY/ET/EA) değerleri, kuruş cinsinden.
+// İkinci kaynak yokken fiyat ayarları (milyem, işçilik) bunların üzerine uygulanır; böylece ayarlar devre dışı kalmaz.
+export function primaryBase(feed) {
+  const cents = (code) => {
+    const entry = Array.isArray(feed) ? feed.find((item) => item?.Kod === code) : null;
+    const buy = parsePrice(entry?.Alis), sell = parsePrice(entry?.Satis);
+    if (buy === null || sell === null || sell < buy || sell / buy > 1.1) return null;
+    return { buy: Math.round(buy * 100), sell: Math.round(sell * 100) };
+  };
+  return { has: cents('HH_T'), sarrafiye: { PC: cents('EC'), PY: cents('EY'), PT: cents('ET'), PA: cents('EA') } };
+}
+
+// Her kalem için önce ikinci kaynak, yoksa ilk kaynağın karşılığı.
+export function mergeBases(ozan, base) {
+  const sarrafiye = {};
+  for (const code of ['PC', 'PY', 'PT', 'PA']) sarrafiye[code] = ozan?.sarrafiye?.[code] || base?.sarrafiye?.[code] || null;
+  return { has: ozan?.has || base?.has || null, sarrafiye };
 }
 
 async function fetchPrimary() {
@@ -159,7 +191,8 @@ async function fetchPrimary() {
     signal: AbortSignal.timeout(7000)
   });
   if (!upstream.ok) throw new Error(`Fiyat kaynağı HTTP ${upstream.status}`);
-  return buildPayload(await upstream.json());
+  const feed = await upstream.json();
+  return { payload: buildPayload(feed), base: primaryBase(feed) };
 }
 
 // Yedek en fazla 10 dakikada bir yazılır: fiyatlar sık yenilense de depolama işlemi sınırı aşılmaz.
@@ -201,7 +234,7 @@ export default async function handler(request, response) {
 
   try {
     const [primary, ozan, rules] = await Promise.all([fetchPrimary(), fetchOzan().catch(() => null), loadRules()]);
-    const payload = ozan ? applyOzan(primary, ozan, rules).payload : primary;
+    const payload = applyOzan(primary.payload, mergeBases(ozan, primary.base), rules).payload;
     await saveSnapshot(payload);
     // Sayfa fiyatları 15 saniyede bir ister; sunucu önbelleği bunu 10 saniyede bir kaynağa yansıtır.
     response.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=10');

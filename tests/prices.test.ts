@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const dir = mkdtempSync(join(tmpdir(), 'alvera-prices-'));
 process.env.ALPERA_LOCAL_STORAGE = '1';
@@ -12,6 +12,7 @@ delete process.env.VERCEL;
 type Res = { status: number; body: any; headers: Record<string, string> };
 let handler: (req: any, res: any) => Promise<any>;
 let parsePrice: (v: unknown) => number | null;
+let resetOzan: () => void = () => {};
 
 // Beslemenin saati her zaman "şimdiden 1 saat önce" (İstanbul saati): 72 saatlik yedek sınırı testi sabit bir takvim gününe bağlı kalmasın.
 const istanbul = new Date(Date.now() + 3 * 3600 * 1000 - 3600 * 1000).toISOString();
@@ -41,6 +42,8 @@ function call(): Promise<Res> {
 type Ozan = 'down' | { gold?: unknown; sarrafiye?: unknown; goldStatus?: number };
 // Altınkaynak (GET) ve ikinci kaynak (POST) adreslerine göre ayrı yanıt verir. Varsayılan: ikinci kaynak çalışmıyor.
 const upstream = (body: unknown, ozan: Ozan = 'down', ok = true, status = 200) => {
+  // Her yeni sahte ağ, ikinci kaynağın önbelleğini ve bekleme süresini sıfırlar.
+  resetOzan();
   const fn = vi.fn(async (url: unknown, init?: { method?: string; body?: unknown }) => {
     const target = String(url);
     if (target.includes('altinkaynak')) return { ok, status, json: async () => body };
@@ -66,11 +69,14 @@ beforeAll(async () => {
   const mod = await import('../api/prices.js');
   handler = mod.default;
   parsePrice = mod.parsePrice;
+  resetOzan = mod.resetOzanState;
 });
 afterEach(async () => {
   vi.unstubAllGlobals();
   // @ts-ignore tip bildirimi olmayan düz JavaScript modülü
   (await import('../api/prices.js')).resetSnapshotThrottle();
+  // @ts-ignore tip bildirimi olmayan düz JavaScript modülü
+  (await import('../api/prices.js')).resetOzanState();
   // @ts-ignore tip bildirimi olmayan düz JavaScript modülü
   (await import('../lib/price-rules.js')).resetRulesCache();
 });
@@ -98,8 +104,9 @@ describe('/api/prices', () => {
     expect(a.body).not.toHaveProperty('source');
     expect(a.body).not.toHaveProperty('source_url');
     expect(JSON.stringify(a.body)).not.toMatch(/altınkaynak|ozan/i);
-    upstream(goldFeed({ PGA: ['6.475,28', '6.630,00'] }));
-    expect((await call()).body.prices[0]).toMatchObject({ buy: '6.475,28', sell: '6.630,00' });
+    // Kuruşlu biçim: ilk kaynaktan aynen gelen bir satırla doğrulanır (gram has fiyatından hesaplandığı için).
+    upstream(goldFeed({ P18: ['4.298,50', '5.020,25'] }));
+    expect(find(await call(), 'P18')).toMatchObject({ buy: '4.298,50', sell: '5.020,25' });
   });
 
   it('geçersiz veya eksik fiyat 503 verir; fiyat uydurulmaz', async () => {
@@ -194,7 +201,7 @@ describe('İkinci kaynak: has altın ve sarrafiye', () => {
     expect(fn.mock.calls).toHaveLength(3);
   });
 
-  it('ikinci kaynak çökerse ya da bozuk gelirse ilk kaynağın değerleri aynen gösterilir', async () => {
+  it('ikinci kaynak çökerse ya da bozuk gelirse fiyat ayarları ilk kaynağın has değerine uygulanır', async () => {
     const cases: [string, Ozan][] = [
       ['HTTP hatası', 'down'],
       ['has satırı yok', { gold: { data: {} }, sarrafiye: { data: {} } }],
@@ -206,10 +213,12 @@ describe('İkinci kaynak: has altın ve sarrafiye', () => {
       upstream(market(), ozan);
       const r = await call();
       expect(r.status, label).toBe(200);
-      expect(find(r, 'PGA'), label).toMatchObject({ buy: '6.606', sell: '6.750' });
+      // Gram ve bilezik ilk kaynağın has satırından (HH_T 6.633 / 6.677) milyemlerle hesaplanır.
+      expect(find(r, 'PGA'), label).toMatchObject({ buy: '6.639,63', sell: '6.743,77' });
+      expect(find(r, 'PB'), label).toMatchObject({ buy: '6.049,30', sell: '6.156,19' });
+      expect(find(r, 'HAS'), label).toMatchObject({ buy: '6.633,00', sell: '6.677,00' });
+      // İlk kaynakta eski seri (EC) yoksa çeyrek ilk kaynağın kendi değerinde kalır.
       expect(find(r, 'PC'), label).toMatchObject({ buy: '10.677', sell: '11.195' });
-      expect(find(r, 'PB'), label).toMatchObject({ buy: '5.683', sell: '6.105' });  // bilezik eski değerinde
-      expect(find(r, 'HAS'), label).toMatchObject({ buy: '6.633', sell: '6.677' }); // has ilk kaynağın has satırından
     }
   });
 
@@ -252,10 +261,11 @@ describe('İkinci kaynak: has altın ve sarrafiye', () => {
   it('PRICES_OZAN=off ikinci kaynağı tamamen kapatır (istek bile atılmaz)', async () => {
     vi.stubEnv('PRICES_OZAN', 'off');
     const fn = upstream(market(), { gold: ozanGold(), sarrafiye: ozanSarrafiye() });
-    const r = await call();
-    expect(find(r, 'PGA')).toMatchObject({ buy: '6.606', sell: '6.750' });
-    expect(fn.mock.calls).toHaveLength(1);
-    vi.unstubAllEnvs();
+    try {
+      const r = await call();
+      expect(find(r, 'PGA')).toMatchObject({ buy: '6.639,63', sell: '6.743,77' });
+      expect(fn.mock.calls).toHaveLength(1);
+    } finally { vi.unstubAllEnvs(); }
   });
 
   it('kaynaklar çökünce son başarılı (ikinci kaynaklı) fiyatlar eski işaretiyle verilir', async () => {
@@ -353,5 +363,26 @@ describe('Teklik altın', () => {
     const r = await call();
     expect(find(r, 'PGA')).toMatchObject({ buy: '6.632,38' });
     expect(find(r, 'PT')).toMatchObject({ sell: '40.164,17' });
+  });
+});
+
+describe('İkinci kaynak yokken', () => {
+  // Önceki testlerin kaydettiği fiyat ayarları taşınmasın: varsayılan ayarlarla başlanır.
+  beforeEach(() => rmSync(join(dir, 'price-rules.json'), { force: true }));
+
+  it('çeyrek ilk kaynağın eski serisinden (EC) alınır ve işçilik farkı eklenir', async () => {
+    upstream(goldFeed({ PGA: ['6.606', '6.750'], PC: ['10.677', '11.195'], EC: ['10.650', '10.900'] }));
+    const r = await call();
+    expect(find(r, 'PC')).toMatchObject({ buy: '10.650,00', sell: '10.920,00' });
+  });
+
+  it('ikinci kaynak yanıt vermeyince 2 dakika yeniden denenmez; fiyatlar yine gelir', async () => {
+    const fn = upstream(market());
+    expect((await call()).status).toBe(200);
+    const ozanCalls = () => fn.mock.calls.filter(([url]) => String(url).includes('ozandoviz')).length;
+    const before = ozanCalls();
+    expect(before).toBe(2);
+    expect((await call()).status).toBe(200);
+    expect(ozanCalls()).toBe(before);
   });
 });
