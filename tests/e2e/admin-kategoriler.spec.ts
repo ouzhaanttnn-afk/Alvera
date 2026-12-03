@@ -49,7 +49,8 @@ test('alt kategori eklenir, sıralanır, ürün düzenleyicide seçilir ve sited
   await page.getByRole('button', { name: 'Seçki' }).click();
   await page.getByRole('button', { name: /Yeni ürün/ }).click();
   const form = page.locator('#product-form');
-  await expect(page.locator('#product-sub-label')).toBeHidden(); // varsayılan kategori Pırlanta: alt kategorisi yok
+  await form.locator('[name=category]').selectOption('kolye');
+  await expect(page.locator('#product-sub-label')).toBeHidden(); // Kolye'nin alt kategorisi yok
   await form.locator('[name=category]').selectOption('yuzuk');
   await expect(page.locator('#product-sub-label')).toBeVisible();
   await expect(page.locator('#product-sub option')).toHaveText(['Seçilmedi', 'Alyans', 'Tektaş']);

@@ -5,7 +5,7 @@ import { catalog, defaults, categories, publicCatalog } from '../lib/catalog.js'
 import { SITE, CATEGORY_ORDER, PRICE_PAGES, escapeHtml as e, jsonLd, productPath, productSlug, findProductBySlug } from '../lib/site.js';
 import { currentPrices } from './prices.js';
 
-const ASSET_V = '20261203';
+const ASSET_V = '20261204';
 const trMoney = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const trTime = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
 
@@ -53,7 +53,7 @@ function header(settings) {
   const wa = 'https://wa.me/' + e(settings.whatsapp || '905334853040');
   return `<header class="k-header">
   <a class="k-back" href="/"><span aria-hidden="true">←</span> Ana sayfa</a>
-  <a class="k-brand" href="/" aria-label="Alvera Kuyumculuk ana sayfa"><img src="/assets/alvera-logo.png" alt="Alvera Kuyumculuk" width="1010" height="360" /></a>
+  <a class="k-brand" href="/" aria-label="Alvera Kuyumculuk ana sayfa"><img src="/assets/alvera-wordmark.svg" alt="Alvera Kuyumculuk" width="1010" height="360" /></a>
   <a class="k-call" href="${wa}" target="_blank" rel="noopener noreferrer">Mağazaya yaz</a>
 </header>`;
 }
@@ -61,9 +61,9 @@ function header(settings) {
 function tabs(data, current) {
   const links = CATEGORY_ORDER.filter((k) => categories[k]).map((k) => {
     const count = data.products.filter((p) => p.category === k).length;
-    return `<a class="k-tab" href="/kategori/${k}"${k === current ? ' aria-current="page"' : ''}>${e(categories[k])}${count ? `<span class="k-tab-count">${count}</span>` : ''}</a>`;
+    return `<a class="k-nav-link" href="/kategori/${k}"${k === current ? ' aria-current="page"' : ''}>${e(categories[k])}${count ? `<span class="k-nav-count">${count}</span>` : ''}</a>`;
   }).join('');
-  return `<nav class="k-tabs" aria-label="Kategoriler"><div class="k-tabs-inner">${links}</div></nav>`;
+  return `<nav class="k-nav" aria-label="Kategoriler"><div class="k-nav-inner">${links}<a class="k-nav-link k-nav-price" href="/altin-fiyatlari">Altın fiyatları</a></div></nav>`;
 }
 
 function crumbs(items) {
@@ -91,14 +91,19 @@ function footer(settings, priceSlug) {
 
 const photoOf = (data, id) => data.media.find((m) => m.id === id);
 
+// Ürün kartı: büyük fotoğraf + ürün kodu. Dokununca WhatsApp'ta "<kod> kodlu ürün" mesajı hazır açılır.
 function card(data, p, i) {
   const photo = photoOf(data, p.images[0]);
+  const code = p.sku || p.name;
+  const message = `Merhaba, ${code} kodlu ürün hakkında bilgi almak istiyorum. ${SITE}${productPath(p)}`;
+  const wa = 'https://wa.me/' + (data.settings.whatsapp || '905334853040') + '?text=' + encodeURIComponent(message);
   const img = photo
     ? `<img src="${e(photo.url)}" alt="${e(p.name)}" width="${+photo.width || 800}" height="${+photo.height || 1000}" ${i < 4 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />`
     : '<img src="/assets/alvera-monogram.svg" alt="" width="480" height="420" />';
-  return `<a class="k-card" href="${e(productPath(p))}" data-order="${+p.order || 0}" data-created="${e(p.createdAt || '')}" data-name="${e(p.name)}">
+  const showName = p.sku && p.name && p.name !== p.sku;
+  return `<a class="k-card" href="${e(wa)}" target="_blank" rel="noopener noreferrer" aria-label="${e(code)} kodlu ürünü WhatsApp'tan sor" data-product="${e(productSlug(p))}" data-order="${+p.order || 0}" data-created="${e(p.createdAt || '')}" data-name="${e(code)}">
 <span class="k-card-photo">${img}</span>
-<span class="k-card-copy">${p.sku ? `<small>${e(p.sku)}</small>` : ''}<strong>${e(p.name)}</strong>${p.metal ? `<span class="k-card-metal">${e(p.metal)}</span>` : ''}</span>
+<span class="k-card-copy"><strong class="k-card-code">${e(code)}</strong>${showName ? `<span class="k-card-name">${e(p.name)}</span>` : ''}${p.metal ? `<span class="k-card-metal">${e(p.metal)}</span>` : ''}<span class="k-card-ask">WhatsApp'tan bilgi al</span></span>
 </a>`;
 }
 
@@ -133,22 +138,20 @@ function categoryPage(data, key, subKey) {
   const description = `Alvera Kuyumculuk ${name.toLocaleLowerCase('tr-TR')} modelleri${products.length ? ` (${products.length} model)` : ''}. Natoyolu, Mamak/Ankara. Ayar, gram ve güncel fiyat için mağazamıza danışın.`;
   const wa = 'https://wa.me/' + (data.settings.whatsapp || '905334853040') + '?text=' + encodeURIComponent(`Merhaba, ${name} modelleri hakkında bilgi almak istiyorum.`);
   const list = products.length
-    ? `<div class="k-tools"><p class="k-count">${products.length} model</p><label class="k-sort">Sırala <select data-k-sort><option value="onerilen">Önerilen sıra</option><option value="yeni">En yeni</option><option value="az">A'dan Z'ye</option></select></label></div><div class="k-grid" data-k-grid>${products.map((p, i) => card(data, p, i)).join('')}</div>`
+    ? `<div class="k-tools"><p class="k-count">${products.length} Ürün Bulundu</p><label class="k-sort">Sırala <select data-k-sort><option value="onerilen">Önerilen sıra</option><option value="yeni">En yeni</option><option value="az">A'dan Z'ye</option></select></label></div><div class="k-grid" data-k-grid>${products.map((p, i) => card(data, p, i)).join('')}</div>`
     : `<section class="k-empty"><h2>Bu ${sub ? 'bölümdeki' : 'kategorideki'} modeller yakında burada.</h2><p>Mağazamızdaki güncel modelleri sormak için bize yazabilir ya da uğrayabilirsiniz.</p><a class="k-button" href="${e(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp'tan sor</a><a class="k-link" href="/#iletisim">Mağaza bilgileri</a></section>`;
   const itemList = { '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${name} modelleri`, url: SITE + path, isPartOf: { '@type': 'WebSite', name: 'Alvera Kuyumculuk', url: SITE }, mainEntity: { '@type': 'ItemList', numberOfItems: products.length, itemListElement: products.slice(0, 50).map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + productPath(p), name: p.name })) } };
   const body = `${header(data.settings)}${tabs(data, key)}
-<main id="k-main" class="k-main">
+${cover ? `<div class="k-banner"><img src="${e(cover.url)}" alt="${e(name)}" width="${+cover.width || 1600}" height="${+cover.height || 500}" fetchpriority="high" /></div>` : ''}
+<main id="k-main" class="k-main k-catalog">
 ${bc.html}
-<div class="k-head${cover ? ' has-cover' : ''}">
-  ${cover ? `<img class="k-cover" src="${e(cover.url)}" alt="${e(name)}" width="${+cover.width || 1200}" height="${+cover.height || 800}" fetchpriority="high" />` : ''}
-  <div><p class="k-eyebrow">${sub ? e(label.toLocaleUpperCase('tr-TR')) : 'SEÇKİ'}</p><h1 class="k-title">${e(name)}</h1>
-  <p class="k-lead">${e(name)} modellerimizi inceleyin. Ayar, gram ve güncel fiyat bilgisi için mağazamıza danışın.</p></div>
-</div>
+<div class="k-head"><h1 class="k-title">${e(name)}</h1>
+${products.length ? '<p class="k-lead">Beğendiğiniz modelin üzerine dokunun; ürün kodu WhatsApp mesajına hazır yazılır.</p>' : ''}</div>
 ${chips}
 ${list}
 </main>
 ${footer(data.settings)}`;
-  return page({ title, description, path, body, jsonld: [bc.ld, itemList], image: cover?.url || (products[0] && photoOf(data, products[0].images[0])?.url) || '', robots: products.length ? '' : 'noindex, follow', scripts: products.length ? ['/kategori.js'] : [] });
+  return page({ title, description, path, body, jsonld: [bc.ld, itemList], image: cover?.url || (products[0] && photoOf(data, products[0].images[0])?.url) || '', robots: products.length ? '' : 'noindex, follow', scripts: ['/kategori.js'] });
 }
 
 // ---------- Ürün ----------

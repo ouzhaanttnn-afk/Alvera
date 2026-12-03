@@ -1,6 +1,7 @@
 // Kategori sayfası: içerik sunucuda hazır gelir (api/sayfa.js). Bu betik yalnızca kartları yeniden sıralar.
 (() => {
   'use strict';
+  document.querySelector('.k-nav-link[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   const grid = document.querySelector('[data-k-grid]');
   const select = document.querySelector('[data-k-sort]');
   if (!grid || !select) return;

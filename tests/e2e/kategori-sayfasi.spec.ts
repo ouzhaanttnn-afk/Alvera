@@ -28,31 +28,34 @@ test.beforeAll(() => {
 });
 test.afterAll(() => rmSync(`${DIR}/catalog.json`, { force: true }));
 
-const names = (page: import('@playwright/test').Page) => page.locator('[data-k-grid] .k-card strong').allTextContents();
+const names = (page: import('@playwright/test').Page) => page.locator('[data-k-grid] .k-card-code').allTextContents();
 
 test('kategori sayfası sunucuda hazır gelir; sıralama çalışır ve hatırlanır', async ({ page }) => {
   const response = await page.goto('/kategori/yuzuk');
   expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle('Yüzük Modelleri | Alvera Kuyumculuk Mamak, Ankara');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Yüzük');
-  await expect(page.locator('.k-count')).toHaveText('3 model');
-  expect(await names(page)).toEqual(['Zarif yüzük', 'Asma yüzük', 'Çizgi yüzük']);
+  await expect(page.locator('.k-count')).toHaveText('3 Ürün Bulundu');
+  expect(await names(page)).toEqual(['YZ-1', 'Asma yüzük', 'Çizgi yüzük']);
   await page.locator('[data-k-sort]').selectOption('yeni');
-  expect(await names(page)).toEqual(['Asma yüzük', 'Çizgi yüzük', 'Zarif yüzük']);
+  expect(await names(page)).toEqual(['Asma yüzük', 'Çizgi yüzük', 'YZ-1']);
   await page.locator('[data-k-sort]').selectOption('az');
   await page.reload();
   await expect(page.locator('[data-k-sort]')).toHaveValue('az');
-  expect(await names(page)).toEqual(['Asma yüzük', 'Çizgi yüzük', 'Zarif yüzük']);
+  expect(await names(page)).toEqual(['Asma yüzük', 'Çizgi yüzük', 'YZ-1']);
   await expect(page.locator('.k-subs [aria-current]')).toContainText('Tümü');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test('alt kategori yalnızca kendi ürünlerini gösterir; ürün kartı ürün sayfasına gider', async ({ page }) => {
+test("alt kategori yalnızca kendi ürünlerini gösterir; kart ürün koduyla WhatsApp'a gider; ürün sayfası açılır", async ({ page }) => {
   await page.goto('/kategori/yuzuk/tektas');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tektaş');
   await expect(page.locator('[data-k-grid] .k-card')).toHaveCount(1);
-  await page.locator('.k-card', { hasText: 'Zarif yüzük' }).click();
-  await expect(page).toHaveURL(/\/urun\/zarif-yuzuk-00000001$/);
+  const card = page.locator('.k-card', { hasText: 'YZ-1' });
+  await expect(card).toContainText('Zarif yüzük');
+  await expect(card).toHaveAttribute('target', '_blank');
+  expect(decodeURIComponent((await card.getAttribute('href'))!)).toBe('https://wa.me/905334853040?text=Merhaba, YZ-1 kodlu ürün hakkında bilgi almak istiyorum. https://www.alverakuyumculuk.com/urun/zarif-yuzuk-00000001');
+  await page.goto('/urun/zarif-yuzuk-00000001');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Zarif yüzük');
   await expect(page.locator('.k-crumbs')).toContainText('Yüzük');
   await expect(page.locator('.k-crumbs')).toContainText('Tektaş');

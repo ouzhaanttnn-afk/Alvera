@@ -44,3 +44,10 @@ Notlar:
 - Fiyat sayfaları: `/altin-fiyatlari`, `/gram-altin-fiyati`, `/ceyrek-altin-fiyati`, `/yarim-altin-fiyati`, `/tam-altin-fiyati`, `/ata-altin-fiyati`, `/has-altin-fiyati`, `/22-ayar-bilezik-fiyati`.
 - Ürün yayımladığınızda, yayından aldığınızda veya arşivlediğinizde site, IndexNow ile Bing ve Yandex'e otomatik haber verir.
 - Site haritası: `https://www.alverakuyumculuk.com/sitemap.xml`.
+
+## Kodlu ürün ekleme (katalog)
+
+- Ürün eklerken **Ürün kodu** (ör. AY-1023) yazmanız yeterli; ürün adı isteğe bağlıdır. Sitede kartın altında kod görünür.
+- Ziyaretçi karta dokununca WhatsApp açılır ve "Merhaba, AY-1023 kodlu ürün hakkında bilgi almak istiyorum." mesajı ürünün bağlantısıyla hazır gelir.
+- **Toplu ekle**: fotoğraf dosyalarını kodla adlandırırsanız (AY-1023.jpg) kod kendiliğinden dolar. 20'ye kadar fotoğraf tek seferde taslak ürün olur; kontrol edip **Yayımla**'ya basın.
+- Kategoriler: Yüzük, Küpe, Kolye, Bileklik, Bilezik, Gerdanlık, Çocuk, Zincir, Kolye Ucu, Alyans, Pırlanta, Yatırım Altınları, Hediye, Özel seçki.

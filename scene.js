@@ -359,7 +359,6 @@ async function createSculpture() {
     sync();
   }
   function updateButton() {
-    motionButton.setAttribute('aria-pressed', String(paused));
     motionButton.textContent = paused ? '3D dönüşü başlat' : '3D dönüşü durdur';
   }
   motionButton.addEventListener('click', () => { paused = !paused; governor.settled = true; updateButton(); sync(); });

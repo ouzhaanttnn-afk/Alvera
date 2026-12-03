@@ -66,7 +66,7 @@ export default async function handler(req, res) {
       if (value.products.length + items.length > 300) throw httpError(400, '300 ürün sınırı aşılıyor.');
       for (const item of items) {
         if (!item || typeof item !== 'object' || typeof item.image !== 'string') throw httpError(400, 'Toplu ürün verisi geçersiz.');
-        value.products.push(validProduct({ name: item.name, category: item.category, images: [item.image], visible: false }, value));
+        value.products.push(validProduct({ name: item.name, sku: item.sku, category: item.category, images: [item.image], visible: false }, value));
       }
     }));
     if (action === 'visibility') {

@@ -2,7 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const names = {pirlanta:'Pırlanta',yuzuk:'Yüzük',kolye:'Kolye',kupe:'Küpe',bileklik:'Bileklik',bilezik:'Bilezik',hediye:'Hediye',ozel:'Özel seçki'};
+  const names = {yuzuk:'Yüzük',kupe:'Küpe',kolye:'Kolye',bileklik:'Bileklik',bilezik:'Bilezik',gerdanlik:'Gerdanlık',cocuk:'Çocuk',zincir:'Zincir',kolyeucu:'Kolye Ucu',alyans:'Alyans',pirlanta:'Pırlanta',yatirim:'Yatırım Altınları',hediye:'Hediye',ozel:'Özel seçki'};
   let csrf = '', data = null, photos = [], editing = false, dirty = false, pendingBackup = null, uploading = false, noticeTimer;
   function notice(message, error = false) { const box = $('#notice'); box.textContent = message; box.classList.toggle('error', error); box.hidden = false; clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { box.hidden = true; }, error ? 10000 : 5000); }
   async function api(action, body) {
@@ -103,7 +103,11 @@
   if ($('#bulk-editor')) {
   let bulk = [], bulkBusy = false, bulkKey = 0;
   const bulkMax = 20;
+  // "AY-1023.jpg" gibi kod benzeri dosya adı ürün kodu olarak alınır (rakam içerir, boşluk içermez).
+  const codeLike = value => /^(?=.*\d)[A-Za-z0-9ÇĞİÖŞÜçğıöşü][A-Za-z0-9ÇĞİÖŞÜçğıöşü._-]{0,29}$/.test(String(value).trim());
   function guessName(file) {
+    const raw = file.name.replace(/\.[^.]+$/, '').trim();
+    if (codeLike(raw) && !/^(img|dsc|dscn|dscf|pxl|mvimg|photo|image|whatsapp|screenshot|snapshot|wa|resim|foto)[-_ ]?\d/i.test(raw) && !/\d{8,}/.test(raw)) return raw.toLocaleUpperCase('tr-TR');
     const base = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
     if (!base || /^(img|dsc|dscn|dscf|pxl|mvimg|photo|image|images|whatsapp|screenshot|snapshot|wa|resim|foto|fotoğraf)\b/i.test(base) || /\d{5,}/.test(base) || /^[\d\s.()]+$/.test(base)) return '';
     return (base.charAt(0).toLocaleUpperCase('tr-TR') + base.slice(1)).slice(0, 120);
@@ -112,7 +116,7 @@
   function bulkRowEl(row) { return document.querySelector(`[data-row="${row.key}"]`); }
   function updateBulkRow(row) { const el = bulkRowEl(row); if (!el) return; el.dataset.state = row.state; el.querySelector('.bulk-state').textContent = row.message || row.file.name; }
   function renderBulk() {
-    $('#bulk-list').innerHTML = bulk.map((row, index) => `<div class="bulk-row" data-row="${row.key}" data-state="${row.state}"><img src="${escape(row.url)}" alt="" /><div><label class="sr-only" for="bn-${row.key}">Ürün adı ${index + 1}</label><input id="bn-${row.key}" data-bulk-name="${row.key}" maxlength="120" value="${escape(row.name)}" placeholder="${escape(bulkPlaceholder(row, index))}"${bulkBusy ? ' disabled' : ''} /></div><div><label class="sr-only" for="bc-${row.key}">Kategori ${index + 1}</label><select id="bc-${row.key}" data-bulk-category="${row.key}"${bulkBusy ? ' disabled' : ''}>${Object.entries(names).map(([key, label]) => `<option value="${key}"${key === row.category ? ' selected' : ''}>${label}</option>`).join('')}</select></div><button type="button" class="bulk-remove" data-bulk-remove="${row.key}" aria-label="${escape(row.file.name)} dosyasını listeden çıkar"${bulkBusy ? ' disabled' : ''}>×</button><span class="bulk-state">${escape(row.message || row.file.name)}</span></div>`).join('');
+    $('#bulk-list').innerHTML = bulk.map((row, index) => `<div class="bulk-row" data-row="${row.key}" data-state="${row.state}"><img src="${escape(row.url)}" alt="" /><div><label class="sr-only" for="bn-${row.key}">Ürün kodu veya adı ${index + 1}</label><input id="bn-${row.key}" data-bulk-name="${row.key}" maxlength="120" value="${escape(row.name)}" placeholder="${escape(bulkPlaceholder(row, index))}"${bulkBusy ? ' disabled' : ''} /></div><div><label class="sr-only" for="bc-${row.key}">Kategori ${index + 1}</label><select id="bc-${row.key}" data-bulk-category="${row.key}"${bulkBusy ? ' disabled' : ''}>${Object.entries(names).map(([key, label]) => `<option value="${key}"${key === row.category ? ' selected' : ''}>${label}</option>`).join('')}</select></div><button type="button" class="bulk-remove" data-bulk-remove="${row.key}" aria-label="${escape(row.file.name)} dosyasını listeden çıkar"${bulkBusy ? ' disabled' : ''}>×</button><span class="bulk-state">${escape(row.message || row.file.name)}</span></div>`).join('');
     $('#bulk-empty').hidden = bulk.length > 0; $('#bulk-hint').hidden = !bulk.length;
     $('#bulk-submit').disabled = bulkBusy || !bulk.length;
     $('#bulk-submit').textContent = bulkBusy ? 'Kaydediliyor…' : bulk.length ? `${bulk.length} taslak ürün oluştur` : 'Taslak olarak oluştur';
@@ -159,7 +163,7 @@
       }
       const ready = bulk.filter(row => row.mediaId);
       if (!ready.length) throw new Error('Hiçbir fotoğraf yüklenemedi. Satırlardaki açıklamaları kontrol edin.');
-      const products = ready.map(row => ({ name: row.name.trim() || bulkPlaceholder(row, bulk.indexOf(row)), category: row.category, image: row.mediaId }));
+      const products = ready.map(row => { const label = row.name.trim(); return codeLike(label) ? { sku: label, name: '', category: row.category, image: row.mediaId } : { name: label || bulkPlaceholder(row, bulk.indexOf(row)), sku: '', category: row.category, image: row.mediaId }; });
       setData(await api('bulk', { revision: data.revision, products }));
       for (const row of ready) URL.revokeObjectURL(row.url);
       bulk = bulk.filter(row => !row.mediaId);

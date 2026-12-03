@@ -65,9 +65,13 @@ describe('Kategori sayfası', () => {
     expect(r.headers['content-type']).toContain('text/html');
     expect(r.body).toContain('<h1 class="k-title">Yüzük</h1>');
     expect(r.body).toContain('<link rel="canonical" href="https://www.alverakuyumculuk.com/kategori/yuzuk" />');
-    expect(r.body).toContain('class="k-cover" src="https://example.public.blob.vercel-storage.com/b.webp"');
+    expect(r.body).toContain('<div class="k-banner"><img src="https://example.public.blob.vercel-storage.com/b.webp"');
     expect(r.body).toContain('href="/kategori/yuzuk/tektas"');
-    expect(r.body).toContain(`href="${site.productPath(ring)}"`);
+    // Kart ürün koduyla görünür ve WhatsApp'a "<kod> kodlu ürün" mesajıyla gider.
+    expect(r.body).toContain('<strong class="k-card-code">YZ-1</strong>');
+    const wa = decodeURIComponent(r.body.match(/class="k-card" href="([^"]+)"/)![1].replaceAll('&amp;', '&'));
+    expect(wa).toBe(`https://wa.me/905334853040?text=Merhaba, YZ-1 kodlu ürün hakkında bilgi almak istiyorum. https://www.alverakuyumculuk.com${site.productPath(ring)}`);
+    expect(r.body).toContain('1 Ürün Bulundu');
     expect(r.body).not.toContain('Taslak yüzük'); // yayımlanmamış ürün görünmez
     expect(r.body).not.toContain('<script>alert(1)</script>'); // ürün adı kaçışlanır
     expect(r.body).toContain('&lt;script&gt;');
@@ -80,7 +84,7 @@ describe('Kategori sayfası', () => {
     expect(tektas.status).toBe(200);
     expect(tektas.body).toContain('<h1 class="k-title">Tektaş</h1>');
     expect(tektas.body).toContain('aria-current="page">Tektaş');
-    expect(tektas.body).toContain('1 model');
+    expect(tektas.body).toContain('1 Ürün Bulundu');
     const bestas = await call(handler, { tur: 'kategori', k: 'yuzuk', alt: 'bestas' });
     expect(bestas.status).toBe(200);
     expect(bestas.body).toContain('modeller yakında burada');
@@ -190,5 +194,23 @@ describe('Site haritası', () => {
   it('panelde kayıtlı eski Vercel adresi okunurken asıl adrese çevrilir', async () => {
     await lib.updateCatalog((await lib.catalog()).revision, (value: any) => { value.settings.siteUrl = 'https://alvera-ashy.vercel.app'; });
     expect((await lib.catalog()).settings.siteUrl).toBe('https://www.alverakuyumculuk.com');
+  });
+});
+
+describe('Kod öncelikli ürünler', () => {
+  it('yalnızca ürün koduyla ürün kaydedilir, ad olarak kod kullanılır; kod da ad da yoksa reddedilir', () => {
+    const value = { products: [], media: [{ id: M1 }], taxonomy: {} };
+    const p = lib.validProduct({ sku: 'AY-1023', category: 'alyans', images: [M1], visible: true }, value);
+    expect(p).toMatchObject({ sku: 'AY-1023', name: 'AY-1023', category: 'alyans' });
+    expect(() => lib.validProduct({ category: 'yuzuk', images: [] }, value)).toThrow('Ürün kodu ya da ürün adı gerekli');
+  });
+
+  it('yeni kategoriler (Gerdanlık, Çocuk, Zincir, Kolye Ucu, Alyans, Yatırım Altınları) sayfa olarak açılır', async () => {
+    for (const [k, label] of [['gerdanlik', 'Gerdanlık'], ['cocuk', 'Çocuk'], ['zincir', 'Zincir'], ['kolyeucu', 'Kolye Ucu'], ['alyans', 'Alyans'], ['yatirim', 'Yatırım Altınları']]) {
+      const r = await call(handler, { tur: 'kategori', k });
+      expect(r.status, k).toBe(200);
+      expect(r.body, k).toContain(`<h1 class="k-title">${label}</h1>`);
+      expect(r.body, k).toContain(`href="/kategori/${k}" aria-current="page"`);
+    }
   });
 });
