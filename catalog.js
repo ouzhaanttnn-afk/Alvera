@@ -1,5 +1,10 @@
 (() => {
   'use strict';
+  // Ürün sayfası adresi (sunucudaki lib/site.js productSlug ile aynı kural): tıklanınca pencere açılır,
+  // arama motorları ise bağlantıyı ürünün kendi sayfası olarak görür.
+  const TRMAP={'ç':'c','ğ':'g','ı':'i','ö':'o','ş':'s','ü':'u','â':'a','î':'i','û':'u'};
+  const slugify=t=>[...String(t||'').toLocaleLowerCase('tr-TR')].map(c=>TRMAP[c]??c).join('').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/g,'');
+  const productHref=p=>{const id=String(p.id).slice(0,8),name=slugify(p.name);return '/urun/'+(name?name+'-'+id:id);};
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let catalog, filter='all', query='', dialog, activeProduct, lastFocus;
   const gallery=document.querySelector('.gallery');
@@ -35,12 +40,23 @@
       const key = tile.dataset.categoryTile;
       const label = tile.dataset.categoryLabel;
       const product = catalog.products.find(p => p.category === key && p.images.length);
-      const photo = product && catalog.media.find(m => m.id === product.images[0]);
-      if (photo) {
+      // Panelden seçilen kategori kapağı önceliklidir; yoksa kategorinin ilk ürününün fotoğrafı.
+      const coverId = catalog.taxonomy?.[key]?.cover;
+      const cover = coverId && catalog.media.find(m => m.id === coverId);
+      const photo = cover || (product && catalog.media.find(m => m.id === product.images[0]));
+      if (cover && !product) {
+        const image = tile.querySelector('img');
+        image.closest('.category-photo')?.classList.remove('is-placeholder');
+        image.src = cover.url;
+        image.removeAttribute('srcset');
+        image.alt = label;
+      }
+      if (photo && product) {
         const image = tile.querySelector('img');
         image.closest('.category-photo')?.classList.remove('is-placeholder');
         image.src = photo.url;
-        image.alt = product.name;
+        image.removeAttribute('srcset');
+        image.alt = cover ? label : product.name;
         tile.querySelector('.category-action').textContent = 'Modelleri incele';
         // Ürünü olan kategori kendi sayfasına gider (/kategori/<anahtar>); ürünü olmayan mağazaya yönlendirmeye devam eder.
         tile.href = '/kategori/' + key;
@@ -57,7 +73,7 @@
   function render() {
     const products=catalog.products.filter(p=>(filter==='all'||p.category===filter)&&(!query||(p.name+' '+p.description+' '+p.metal+' '+p.sku).toLocaleLowerCase('tr-TR').includes(query)));
     gallery.classList.add('has-products');
-    gallery.innerHTML=products.map(p=>{const photo=catalog.media.find(m=>m.id===p.images[0]);return `<a href="?urun=${p.id}#koleksiyon" class="gallery-card is-visible" data-product="${p.id}" aria-label="${escape(p.name)} detaylarını aç"><span class="gallery-image"><img src="${escape(photo?.url)}" alt="${escape(p.name)}" width="${photo?.width||800}" height="${photo?.height||1000}" loading="lazy" decoding="async" /></span><span class="card-details"><span>${escape(catalog.categories[p.category])}${p.sku?' / '+escape(p.sku):''}</span><strong>${escape(p.name)}</strong>${p.metal?'<small>'+escape(p.metal)+'</small>':''}</span></a>`;}).join('')||(query||filter!=='all'?'<div class="catalog-empty"><p>Bu aramada ürün bulunamadı.</p><button class="catalog-reset" type="button">Tüm seçkiye dön</button></div>':'');
+    gallery.innerHTML=products.map(p=>{const photo=catalog.media.find(m=>m.id===p.images[0]);return `<a href="${productHref(p)}" class="gallery-card is-visible" data-product="${p.id}" aria-label="${escape(p.name)} detaylarını aç"><span class="gallery-image"><img src="${escape(photo?.url)}" alt="${escape(p.name)}" width="${photo?.width||800}" height="${photo?.height||1000}" loading="lazy" decoding="async" /></span><span class="card-details"><span>${escape(catalog.categories[p.category])}${p.sku?' / '+escape(p.sku):''}</span><strong>${escape(p.name)}</strong>${p.metal?'<small>'+escape(p.metal)+'</small>':''}</span></a>`;}).join('')||(query||filter!=='all'?'<div class="catalog-empty"><p>Bu aramada ürün bulunamadı.</p><button class="catalog-reset" type="button">Tüm seçkiye dön</button></div>':'');
     document.querySelector('.catalog-count').textContent=products.length+' parça';
     gallery.querySelector('.catalog-reset')?.addEventListener('click',()=>{filter='all';query='';const tools=document.querySelector('.catalog-tools');tools.querySelector('input').value='';tools.querySelectorAll('[data-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category==='all')));document.querySelectorAll('[data-category-tile]').forEach(t=>t.removeAttribute('aria-current'));render();tools.querySelector('input').focus({preventScroll:true});});
     document.body.classList.remove('gallery-focused');

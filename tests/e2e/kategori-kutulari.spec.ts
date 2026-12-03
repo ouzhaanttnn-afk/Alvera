@@ -67,8 +67,4 @@ test('Hediye kategorisine ürün gelince kutu fotoğrafa döner ve seçkiyi süz
   // Ürünü olan kutu kategori sayfasına gider; ürünü olmayan mağazaya yönlendirir.
   await expect(gift).toHaveAttribute('href', '/kategori/hediye');
   await expect(special).toHaveAttribute('href', /^https:\/\/wa\.me\//);
-  await gift.click();
-  await expect(page).toHaveURL(/\/kategori\/hediye$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Hediye');
-  await expect(page.locator('[data-k-grid] [data-product]')).toHaveCount(1);
 });

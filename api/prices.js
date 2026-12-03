@@ -226,29 +226,35 @@ async function loadSnapshot() {
   }
 }
 
+// Fiyatları hesaplar; kaynaklara ulaşılamazsa son başarılı fiyatları "eski" işaretiyle verir, o da yoksa null.
+// Fiyat sayfaları (api/sayfa.js) da aynı hesabı kullanır.
+export async function currentPrices() {
+  try {
+    const [primary, ozan, rules] = await Promise.all([fetchPrimary(), fetchOzan().catch(() => null), loadRules()]);
+    const payload = applyOzan(primary.payload, mergeBases(ozan, primary.base), rules).payload;
+    await saveSnapshot(payload);
+    return payload;
+  } catch (error) {
+    console.error('[prices]', error?.message);
+    const snapshot = await loadSnapshot();
+    if (!snapshot) return null;
+    const { saved_at, ...payload } = snapshot;
+    return { ...payload, stale: true, snapshot_saved_at: saved_at };
+  }
+}
+
 export default async function handler(request, response) {
   if (request.method !== 'GET') {
     response.setHeader('Allow', 'GET');
     return response.status(405).json({ error: 'Yalnızca GET desteklenir' });
   }
-
-  try {
-    const [primary, ozan, rules] = await Promise.all([fetchPrimary(), fetchOzan().catch(() => null), loadRules()]);
-    const payload = applyOzan(primary.payload, mergeBases(ozan, primary.base), rules).payload;
-    await saveSnapshot(payload);
-    // Sayfa fiyatları 15 saniyede bir ister; sunucu önbelleği bunu 10 saniyede bir kaynağa yansıtır.
-    response.setHeader('Cache-Control', 'public, s-maxage=10, stale-while-revalidate=10');
-    return response.status(200).json(payload);
-  } catch (error) {
-    console.error('[prices]', error?.message);
-    // Kaynağa ulaşılamazsa son başarılı fiyatlar, kendi güncelleme saatiyle ve "eski" işaretiyle sunulur.
-    const snapshot = await loadSnapshot();
-    if (snapshot) {
-      const { saved_at, ...payload } = snapshot;
-      response.setHeader('Cache-Control', 'public, s-maxage=60');
-      return response.status(200).json({ ...payload, stale: true, snapshot_saved_at: saved_at });
-    }
+  const payload = await currentPrices();
+  if (!payload) {
     response.setHeader('Cache-Control', 'no-store');
     return response.status(503).json({ error: 'Fiyatlara şu anda ulaşılamıyor.' });
   }
+  // Sayfa fiyatları 15 saniyede bir ister; sunucu önbelleği bunu 10 saniyede bir kaynağa yansıtır.
+  // Kaynağa ulaşılamadığında son başarılı fiyatlar daha uzun (60 sn) önbellekte tutulur.
+  response.setHeader('Cache-Control', payload.stale ? 'public, s-maxage=60' : 'public, s-maxage=10, stale-while-revalidate=10');
+  return response.status(200).json(payload);
 }

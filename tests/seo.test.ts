@@ -71,7 +71,9 @@ describe('/sitemap.xml', () => {
     const r = await sitemap(handler);
     expect(r.status).toBe(200);
     expect(r.headers['content-type']).toContain('application/xml');
-    expect(r.body).toContain('<loc>https://alvera-ashy.vercel.app</loc>');
+    expect(r.body).toContain('<loc>https://www.alverakuyumculuk.com/</loc>');
+    expect(r.body).toContain('<loc>https://www.alverakuyumculuk.com/ceyrek-altin-fiyati</loc>');
+    expect(r.body).not.toContain('vercel.app');
     expect(r.body).not.toContain('lastmod');
   });
 

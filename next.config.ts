@@ -14,7 +14,16 @@ const config: NextConfig = {
     '/api/masak/auth/[...path]': ['./legal/*'],
     '/api/masak/admin/[...path]': ['./assets/fonts/*', './public/brand/*', './legal/*'],
   },
-  async rewrites() { return { beforeFiles: [{ source: '/', destination: '/index.html' }, { source: '/admin', destination: '/admin.html' }, { source: '/kategori/:slug', destination: '/kategori.html' }, { source: '/sitemap.xml', destination: '/api/sitemap' }], afterFiles: [], fallback: [] }; },
+  // Tek asıl adres: eski Vercel adresi ve www'suz alan adı kalıcı olarak www.alverakuyumculuk.com'a yönlenir
+  // (arama motorları aynı içeriği üç adreste kopya saymasın).
+  async redirects() {
+    return [
+      { source: '/:path*', has: [{ type: 'host', value: 'alverakuyumculuk.com' }], destination: 'https://www.alverakuyumculuk.com/:path*', permanent: true },
+      { source: '/:path*', has: [{ type: 'host', value: 'alvera-ashy.vercel.app' }], destination: 'https://www.alverakuyumculuk.com/:path*', permanent: true },
+      { source: '/kategori.html', destination: '/', permanent: true },
+    ];
+  },
+  async rewrites() { return { beforeFiles: [{ source: '/', destination: '/index.html' }, { source: '/admin', destination: '/admin.html' }, { source: '/kategori/:k', destination: '/api/sayfa?tur=kategori&k=:k' }, { source: '/kategori/:k/:alt', destination: '/api/sayfa?tur=kategori&k=:k&alt=:alt' }, { source: '/urun/:u', destination: '/api/sayfa?tur=urun&u=:u' }, { source: '/:f(altin-fiyatlari|gram-altin-fiyati|ceyrek-altin-fiyati|yarim-altin-fiyati|tam-altin-fiyati|ata-altin-fiyati|has-altin-fiyati|22-ayar-bilezik-fiyati)', destination: '/api/sayfa?tur=fiyat&f=:f' }, { source: '/sitemap.xml', destination: '/api/sitemap' }], afterFiles: [], fallback: [] }; },
   async headers() {
     return [
       {

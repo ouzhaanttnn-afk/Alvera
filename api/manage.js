@@ -1,9 +1,18 @@
-import { catalog, defaults, updateCatalog, validProduct, validSettings, text } from '../lib/catalog.js';
+import { catalog, defaults, updateCatalog, validProduct, validSettings, validTaxonomy, text } from '../lib/catalog.js';
+import { notifyIndexNow } from '../lib/indexnow.js';
+import { productPath } from '../lib/site.js';
 import { json, session, login, logout, changePassword, sameOrigin } from '../lib/security.js';
 import { available, readDocument, savePhoto, httpError } from '../lib/storage.js';
 import { summary } from '../lib/stats.js';
 import { DEFAULT_RULES, RULE_LIMITS, readRulesDocument, saveRules, undoRules } from '../lib/price-rules.js';
 import { fetchOzan } from './prices.js';
+
+// Yayımlanan/değişen ürünün sayfalarını arama motorlarına bildirir (yalnızca canlı ortamda; hata akışı bozmaz).
+async function announce(result, id) {
+  const product = result?.products?.find(p => p.id === id);
+  if (!product) return;
+  await notifyIndexNow([productPath(product), '/kategori/' + product.category, product.sub ? '/kategori/' + product.category + '/' + product.sub : '', '/']);
+}
 
 export default async function handler(req, res) {
   res.setHeader('X-Robots-Tag', 'noindex, nofollow');
@@ -38,12 +47,18 @@ export default async function handler(req, res) {
       const saved = await updateCatalog(current.revision, value => { value.media.push(photo); });
       return json(res, 200, { photo, revision: saved.revision });
     }
-    if (action === 'save') return json(res, 200, await updateCatalog(body.revision, value => {
-      if (value.products.length >= 300 && !body.product?.id) throw httpError(400, '300 ürün sınırına ulaşıldı.');
-      const product = validProduct(body.product || {}, value);
-      const index = value.products.findIndex(p => p.id === product.id);
-      if (index < 0) value.products.push(product); else value.products[index] = product;
-    }));
+    if (action === 'save') {
+      let savedId = '';
+      const result = await updateCatalog(body.revision, value => {
+        if (value.products.length >= 300 && !body.product?.id) throw httpError(400, '300 ürün sınırına ulaşıldı.');
+        const product = validProduct(body.product || {}, value);
+        savedId = product.id;
+        const index = value.products.findIndex(p => p.id === product.id);
+        if (index < 0) value.products.push(product); else value.products[index] = product;
+      });
+      await announce(result, savedId);
+      return json(res, 200, result);
+    }
     // Toplu ekleme: her biri tek fotoğraflı, taslak ürünler. Tek istek, tek revizyon kontrolü; ürünler yayımlanmaz.
     if (action === 'bulk') return json(res, 200, await updateCatalog(body.revision, value => {
       const items = Array.isArray(body.products) ? body.products : [];
@@ -54,15 +69,30 @@ export default async function handler(req, res) {
         value.products.push(validProduct({ name: item.name, category: item.category, images: [item.image], visible: false }, value));
       }
     }));
-    if (action === 'visibility') return json(res, 200, await updateCatalog(body.revision, value => {
-      const product = value.products.find(p => p.id === body.id);
-      if (!product || product.archived) throw httpError(404, 'Ürün bulunamadı.');
-      if (body.visible && !product.images.length) throw httpError(400, 'Yayımlamadan önce en az bir fotoğraf ekleyin.');
-      product.visible = !!body.visible; product.updatedAt = new Date().toISOString();
-    }));
-    if (action === 'archive' || action === 'restore') return json(res, 200, await updateCatalog(body.revision, value => {
-      const product = value.products.find(p => p.id === body.id); if (!product) throw httpError(404, 'Ürün bulunamadı.');
-      product.archived = action === 'archive'; if (product.archived) product.visible = false;
+    if (action === 'visibility') {
+      const result = await updateCatalog(body.revision, value => {
+        const product = value.products.find(p => p.id === body.id);
+        if (!product || product.archived) throw httpError(404, 'Ürün bulunamadı.');
+        if (body.visible && !product.images.length) throw httpError(400, 'Yayımlamadan önce en az bir fotoğraf ekleyin.');
+        product.visible = !!body.visible; product.updatedAt = new Date().toISOString();
+      });
+      await announce(result, body.id);
+      return json(res, 200, result);
+    }
+    if (action === 'archive' || action === 'restore') {
+      const result = await updateCatalog(body.revision, value => {
+        const product = value.products.find(p => p.id === body.id); if (!product) throw httpError(404, 'Ürün bulunamadı.');
+        product.archived = action === 'archive'; if (product.archived) product.visible = false;
+      });
+      await announce(result, body.id);
+      return json(res, 200, result);
+    }
+    // Kategori kapakları ve alt kategoriler. Silinen alt kategorideki ürünler kategoride kalır, alt kategorisi boşalır.
+    if (action === 'taxonomy') return json(res, 200, await updateCatalog(body.revision, value => {
+      value.taxonomy = validTaxonomy(body.taxonomy, value.taxonomy, value.media);
+      for (const product of value.products) {
+        if (product.sub && !value.taxonomy[product.category]?.subs.some(s => s.key === product.sub)) product.sub = '';
+      }
     }));
     if (action === 'order') return json(res, 200, await updateCatalog(body.revision, value => {
       if (!Array.isArray(body.ids) || body.ids.length !== value.products.length || new Set(body.ids).size !== value.products.length || body.ids.some(id => !value.products.some(p => p.id === id))) throw httpError(400, 'Ürün sırası geçersiz.');
@@ -79,10 +109,11 @@ export default async function handler(req, res) {
         return { id: m.id, url: m.url, name: text(m.name, 140), type: text(m.type, 30), width: +m.width || 1, height: +m.height || 1, uploadedAt: text(m.uploadedAt, 40) };
       });
       if (new Set(media.map(m => m.id)).size !== media.length) throw httpError(400, 'Yedekte tekrar eden fotoğraf var.');
-      const merged = { products: [], media };
+      const taxonomy = validTaxonomy(backup.taxonomy || {}, backup.taxonomy || {}, media);
+      const merged = { products: [], media, taxonomy };
       const products = backup.products.map((p, order) => ({ ...validProduct({ ...p, id: undefined }, merged), archived: !!p.archived, visible: !!p.visible && !p.archived, order }));
       value.settings = validSettings(backup.settings || {}, defaults.settings, media);
-      value.media = media; value.products = products;
+      value.media = media; value.products = products; value.taxonomy = taxonomy;
     }));
     throw httpError(404, 'İşlem bulunamadı.');
   } catch (error) {
