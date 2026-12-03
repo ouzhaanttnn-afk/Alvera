@@ -2,7 +2,7 @@
   'use strict';
   const $ = selector => document.querySelector(selector);
   const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const names = {yuzuk:'Yüzük',kupe:'Küpe',kolye:'Kolye',bileklik:'Bileklik',bilezik:'Bilezik',gerdanlik:'Gerdanlık',cocuk:'Çocuk',zincir:'Zincir',kolyeucu:'Kolye Ucu',alyans:'Alyans',pirlanta:'Pırlanta',yatirim:'Yatırım Altınları',hediye:'Hediye',ozel:'Özel seçki'};
+  const names = {yuzuk:'Yüzük',kupe:'Küpe',kolye:'Kolye',bileklik:'Bileklik',bilezik:'Bilezik',gerdanlik:'Gerdanlık',cocuk:'Çocuk',zincir:'Zincir',kolyeucu:'Kolye Ucu',alyans:'Alyans',pirlanta:'Pırlanta',yatirim:'Yatırım Altınları',hediye:'Hediye',ozel:'Koleksiyon'};
   let csrf = '', data = null, photos = [], editing = false, dirty = false, pendingBackup = null, uploading = false, noticeTimer;
   function notice(message, error = false) { const box = $('#notice'); box.textContent = message; box.classList.toggle('error', error); box.hidden = false; clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { box.hidden = true; }, error ? 10000 : 5000); }
   async function api(action, body) {

@@ -50,4 +50,4 @@ Notlar:
 - Ürün eklerken **Ürün kodu** (ör. AY-1023) yazmanız yeterli; ürün adı isteğe bağlıdır. Sitede kartın altında kod görünür.
 - Ziyaretçi karta dokununca WhatsApp açılır ve "Merhaba, AY-1023 kodlu ürün hakkında bilgi almak istiyorum." mesajı ürünün bağlantısıyla hazır gelir.
 - **Toplu ekle**: fotoğraf dosyalarını kodla adlandırırsanız (AY-1023.jpg) kod kendiliğinden dolar. 20'ye kadar fotoğraf tek seferde taslak ürün olur; kontrol edip **Yayımla**'ya basın.
-- Kategoriler: Yüzük, Küpe, Kolye, Bileklik, Bilezik, Gerdanlık, Çocuk, Zincir, Kolye Ucu, Alyans, Pırlanta, Yatırım Altınları, Hediye, Özel seçki.
+- Kategoriler: Yüzük, Küpe, Kolye, Bileklik, Bilezik, Gerdanlık, Çocuk, Zincir, Kolye Ucu, Alyans, Pırlanta, Yatırım Altınları, Hediye, Koleksiyon.

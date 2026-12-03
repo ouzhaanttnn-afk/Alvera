@@ -18,7 +18,7 @@ test('14 kategori kutusu var; fotoğrafsız kutular markalı ve kategori sayfas�
   await expect(tiles).toHaveCount(14);
   expect(await tiles.evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.categoryTile))).toEqual(KEYS);
 
-  for (const [key, label] of [['hediye', 'Hediye'], ['ozel', 'Özel seçki']]) {
+  for (const [key, label] of [['hediye', 'Hediye'], ['ozel', 'Koleksiyon']]) {
     const tile = page.locator(`[data-category-tile="${key}"]`);
     await expect(tile.locator('.category-label')).toHaveText(label);
     await expect(tile.locator('.category-action')).toHaveText('Modelleri incele');
@@ -46,7 +46,7 @@ test('düzen: masaüstünde 4×2, telefonda yatay kaydırma; sayfa taşmaz', asy
   }
 });
 
-test('Hediye kategorisine ürün gelince kutu fotoğrafa döner ve seçkiyi süzer; Özel seçki aynı kalır', async ({ page, request }) => {
+test('Hediye kategorisine ürün gelince kutu fotoğrafa döner ve seçkiyi süzer; Koleksiyon aynı kalır', async ({ page, request }) => {
   await withProduct(page, request, 'hediye');
   const catalog = page.waitForResponse('**/api/catalog');
   await page.goto('/');
