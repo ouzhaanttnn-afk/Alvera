@@ -227,3 +227,31 @@ h1.hero-kicker { margin: 0 0 16px; font-size: 13px; font-weight: 700; line-heigh
 /* Yalnızca transform: çizim yükü yok denecek kadar azdır. */
 @keyframes alvera-float { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .hero-mark .hero-logo { animation: none; } }
+
+/* =====================================================================
+   İlk ekran, son düzen: solda büyük logo + altında ortalı slogan; sağda fiyat tablosu
+   ===================================================================== */
+@media (min-width: 1100px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(440px, 520px) !important; grid-template-rows: auto auto auto; column-gap: clamp(36px, 5vw, 96px) !important; row-gap: 0 !important; align-items: center; }
+  .hero > .home-cats { grid-column: 1 / -1; grid-row: 1; }
+  .hero > .hero-mark { grid-column: 1; grid-row: 2; align-self: end; min-height: 0; display: grid; place-items: center; }
+  .hero > .hero-copy { grid-column: 1; grid-row: 3; align-self: start; max-width: none !important; text-align: center; margin-top: -6px; }
+  .hero > .hero-prices { grid-column: 2; grid-row: 2 / span 2; }
+  .hero-mark .hero-logo { position: relative !important; left: auto; top: auto; translate: none; width: clamp(300px, 27vw, 470px) !important; }
+  .hero-mark::before { top: 50%; width: clamp(420px, 38vw, 660px); }
+  .hero-mark::after { top: auto; bottom: 4%; }
+  .hero .hero-title { font-size: clamp(46px, 4.4vw, 72px) !important; margin-top: 2px; }
+  .hero .hero-title br { display: none; }
+  .hero .hero-title em::before { content: ' '; }
+  h1.hero-kicker { margin-bottom: 6px; }
+  .hero .hero-description { max-width: 520px; margin: 10px auto 0; }
+  .hero .hero-actions { justify-content: center; margin-top: 18px; }
+}
+@media (min-width: 1100px) {
+  .hero .hero-title em::before { content: none; }
+  .hero .hero-title em { margin-left: .22em; }
+  .hero-mark .hero-logo { width: min(clamp(300px, 27vw, 470px), 48vh) !important; }
+}
+@media (min-width: 1100px) and (max-height: 820px) { .hero .hero-description { display: none; } }
+@media (min-width: 1100px) and (max-height: 820px) { .hero-mark .hero-logo { width: min(clamp(280px, 27vw, 470px), 40vh) !important; } .hero { padding-bottom: 28px !important; } }
+@media (min-width: 1100px) and (max-height: 760px) { .hero-mark .hero-logo { width: min(clamp(240px, 27vw, 470px), 33vh) !important; } .hero .hero-title { font-size: clamp(40px, 3.8vw, 60px) !important; } .hero .hero-actions { margin-top: 12px; } }
