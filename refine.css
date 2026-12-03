@@ -204,3 +204,26 @@ h1.hero-kicker { margin: 0 0 16px; font-size: 13px; font-weight: 700; line-heigh
   .hero .hero-copy { grid-template-columns: minmax(330px, 1fr) minmax(200px, 360px); }
   .hero .hero-copy > .hero-logo { width: 100% !important; max-width: 360px; justify-self: center; }
 }
+
+/* =====================================================================
+   Logo jürisi (Aralık 2026): geniş ekranda büyük ana görsel; telefonda yok
+   ===================================================================== */
+/* İçerik en fazla 1520 px; arka plan tam genişlikte kalır. */
+.hero { padding-inline: max(clamp(22px, 5.7vw, 110px), calc((100% - 1520px) / 2)) !important; }
+.hero-mark { display: none; }
+@media (min-width: 1100px) {
+  .hero { grid-template-columns: minmax(380px, 1fr) minmax(200px, 1fr) minmax(440px, 520px) !important; column-gap: clamp(28px, 3vw, 56px) !important; }
+  .hero > .home-cats { grid-column: 1 / -1; }
+  .hero .hero-copy, .hero .hero-prices { position: relative; z-index: 1; }
+  .hero .hero-copy { display: block !important; max-width: 470px !important; }
+  .hero-mark { display: block; position: relative; align-self: stretch; min-height: 440px; z-index: 0; pointer-events: none; }
+  /* Arkada sıcak ışık, altta yumuşak temas gölgesi: logo zemine otursun. */
+  .hero-mark::before { content: ''; position: absolute; left: 50%; top: 46%; width: clamp(500px, 42vw, 780px); aspect-ratio: 1; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255, 244, 224, .9), rgba(255, 244, 224, 0)); }
+  .hero-mark::after { content: ''; position: absolute; left: 50%; top: calc(46% + clamp(150px, 12.5vw, 235px)); width: clamp(190px, 16vw, 300px); height: 36px; translate: -50% 0; background: radial-gradient(closest-side, rgba(90, 55, 25, .2), rgba(90, 55, 25, 0)); filter: blur(4px); }
+  .hero-mark .hero-logo { display: block !important; position: absolute; left: 50%; top: 46%; width: clamp(420px, 34vw, 620px) !important; max-width: none; height: auto; margin: 0 !important; translate: -50% -50%;
+    filter: drop-shadow(0 18px 32px rgba(105, 65, 25, .18)); animation: alvera-float 9s ease-in-out infinite; }
+}
+@media (max-width: 1099px) { .hero-logo { display: none !important; } }
+/* Yalnızca transform: çizim yükü yok denecek kadar azdır. */
+@keyframes alvera-float { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .hero-mark .hero-logo { animation: none; } }
