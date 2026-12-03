@@ -43,19 +43,16 @@ test("'ı' harfi gereksiz yere latin-ext dosyasını indirtmez (CSS sırası)", 
   expect(files.some((f) => f.includes('italic-latin-ext'))).toBe(false);
 });
 
-test('3D kitaplık açılışta hiç indirilmez; logo hazır resim olarak görünür', async ({ page, isMobile }) => {
+test('3D kitaplık açılışta hiç indirilmez; logo hazır resim olarak görünür', async ({ page }) => {
   const urls: string[] = [];
   page.on('request', (request) => urls.push(request.url()));
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(3500);
   expect(urls.some((u) => /three\.|scene\.js/.test(u))).toBe(false);
-  // Telefonda logo gizlidir (fiyat tablosu ilk ekrana sığsın); masaüstünde hazır resim olarak görünür.
+  // Logo her ekranda hazır resim olarak görünür (telefonda küçük, masaüstünde büyük).
   const still = page.locator('.hero-logo');
-  if (isMobile) await expect(still).toBeHidden();
-  else {
-    await expect(still).toBeVisible();
-    expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-  }
+  await expect(still).toBeVisible();
+  expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 });
 
 test('veri tasarrufu açıkken de 3D kitaplık indirilmez', async ({ page }) => {
