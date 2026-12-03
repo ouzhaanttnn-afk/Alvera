@@ -184,3 +184,23 @@ h1.hero-kicker { margin: 0 0 16px; font-size: 13px; font-weight: 700; line-heigh
   .hero .hero-description { margin-top: 10px; }
   h1.hero-kicker { margin-bottom: 10px; }
 }
+/* Logo büyütüldü (kompakt ilk ekranda çok küçük kalmıştı). */
+.hero-logo { width: clamp(220px, 21vw, 320px) !important; margin: -10px 0 4px -14px !important; }
+@media (max-width: 900px) {
+  .hero-logo { display: block !important; width: 140px !important; margin: -6px auto 0 !important; }
+}
+/* Masaüstü: logo yazıların sağında, sol sütunla fiyat tablosu arasındaki boşluğu doldurur. */
+@media (min-width: 901px) {
+  .hero .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(8px, 2vw, 32px); align-items: center; }
+  .hero .hero-copy > * { grid-column: 1; }
+  .hero .hero-copy > .hero-logo { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin: 0 !important; width: clamp(220px, 20vw, 300px) !important; }
+}
+@media (min-width: 901px) {
+  .hero .hero-copy { max-width: none !important; width: 100%; }
+  .hero .hero-copy > .hero-logo { width: clamp(190px, 16vw, 250px) !important; }
+  .hero .hero-actions { flex-wrap: nowrap; }
+}
+@media (min-width: 901px) {
+  .hero .hero-copy { grid-template-columns: minmax(330px, 1fr) minmax(200px, 360px); }
+  .hero .hero-copy > .hero-logo { width: 100% !important; max-width: 360px; justify-self: center; }
+}
