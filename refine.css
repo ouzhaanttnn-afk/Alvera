@@ -128,3 +128,15 @@ h1.hero-kicker { margin: 0 0 16px; font-size: 13px; font-weight: 700; line-heigh
 .menu-open .site-header::before { opacity: 0 !important; }
 /* Telefonda fiyat şeridi ilk ekrana sığsın: aynı işi gören "Canlı fiyatlar" düğmesi gizlenir. */
 @media (max-width: 900px) { .hero-secondary { display: none !important; } .hero-actions { margin-top: 18px; } .hero-rates { margin-top: 16px; } }
+
+/* Ana sayfanın üstünde kategori şeridi (büyük kuyumcu sitelerindeki gibi): her biri kendi sayfasına gider. */
+.home-cats { grid-column: 1 / -1; width: 100%; margin: -6px 0 26px; border-bottom: 1px solid rgba(122, 84, 48, .16); }
+.home-cats-inner { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 4px; }
+.home-cats a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: #2f241d; font: 500 15px/1 'Manrope', sans-serif; text-decoration: none; border-bottom: 2px solid transparent; }
+.home-cats a:hover, .home-cats a:focus-visible { color: #6b3d22; border-bottom-color: #a87929; }
+@media (max-width: 900px) {
+  .home-cats { margin: -18px -24px 18px; width: calc(100% + 48px); }
+  .home-cats-inner { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 0 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .home-cats-inner::-webkit-scrollbar { display: none; }
+  .home-cats a { flex: none; font-size: 14px; padding: 0 10px; }
+}
