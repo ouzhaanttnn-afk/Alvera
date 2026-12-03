@@ -20,7 +20,12 @@ async function open(page: Page, body: unknown, status = 200, rows = true) {
   await page.route('**/api/prices', (route) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) }));
   await page.goto('/');
   // Başarılı yanıtta satırlar, başarısızda "alınamıyor" durumu beklenir.
-  if (rows) await expect(page.locator('#rates-body th').first()).toBeVisible();
+  if (rows) {
+    await expect(page.locator('#rates-body th').first()).toBeVisible();
+    // Gram hesaplayıcı fiyat tablosunun altında açılır-kapanır bölümde; açılır.
+    const wrap = page.locator('.rates-calc-wrap');
+    if (await wrap.isVisible() && !(await wrap.evaluate((d) => (d as HTMLDetailsElement).open))) await wrap.locator('summary').click();
+  }
   else await expect(page.locator('.rates-panel')).toHaveAttribute('data-state', 'error');
 }
 

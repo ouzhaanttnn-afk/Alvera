@@ -48,7 +48,7 @@
     <link rel="stylesheet" href="glass.css?v=20261031-liquid-v3" />
     <link rel="stylesheet" href="liquid.css?v=20261031-liquid-v5" />
     <script src="glass.js?v=20261031-liquid-v4" defer></script>
-    <link rel="stylesheet" href="refine.css?v=20261204-kategori" />
+    <link rel="stylesheet" href="refine.css?v=20261205-kompakt" />
   </head>
   <body>
     <div class="liquid-backdrop" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -110,6 +110,7 @@
         <nav class="home-cats" aria-label="Kategoriler"><div class="home-cats-inner"><a href="/kategori/yuzuk">Yüzük</a><a href="/kategori/kupe">Küpe</a><a href="/kategori/kolye">Kolye</a><a href="/kategori/bileklik">Bileklik</a><a href="/kategori/bilezik">Bilezik</a><a href="/kategori/gerdanlik">Gerdanlık</a><a href="/kategori/cocuk">Çocuk</a><a href="/kategori/zincir">Zincir</a><a href="/kategori/kolyeucu">Kolye Ucu</a><a href="/kategori/alyans">Alyans</a><a href="/kategori/pirlanta">Pırlanta</a><a href="/kategori/yatirim">Yatırım Altınları</a><a href="/kategori/ozel">Koleksiyon</a></div></nav>
         <div class="hero-glow" aria-hidden="true"></div>
         <div class="hero-copy">
+          <img class="hero-logo" src="assets/alvera-3d-480.webp" alt="" width="480" height="439" fetchpriority="high" decoding="async" />
           <h1 class="eyebrow hero-kicker" id="hero-title"><a href="#fiyatlar" class="hero-kicker-link">Canlı altın fiyatları · Mamak / Ankara kuyumcu</a></h1>
           <p class="hero-title">Değer<br /><em>zamansızdır.</em></p>
           <p class="hero-description">Altın ve pırlanta seçkimizi keşfedin. Kendiniz için bir parça, sevdikleriniz için anlamlı bir hediye.</p>
@@ -117,45 +118,17 @@
             <a class="text-link hero-link" href="#koleksiyon">SEÇKİYİ KEŞFEDİN</a>
             <a class="text-link hero-secondary" href="#fiyatlar">CANLI FİYATLAR</a>
           </div>
-          <a class="hero-rates" href="#fiyatlar" data-hero-rates aria-label="Güncel altın fiyatları: tüm fiyatlar ve hesaplayıcı">
-            <span class="hero-rates-head"><span>Bugünkü fiyatlar</span><span class="hero-rates-time" data-hero-time>yükleniyor…</span></span>
-            <span class="hero-rates-grid">
-              <span class="hero-rates-cols" aria-hidden="true"><span></span><span>Alış</span><span>Satış</span></span>
-              <span class="hero-rate" data-hero-code="HAS"><span>Has altın</span><b data-buy>—</b><b data-sell>—</b></span>
-              <span class="hero-rate" data-hero-code="PGA"><span>Gram altın</span><b data-buy>—</b><b data-sell>—</b></span>
-              <span class="hero-rate" data-hero-code="PC"><span>Çeyrek altın</span><b data-buy>—</b><b data-sell>—</b></span>
-            </span>
-            <span class="hero-rates-more">Tüm fiyatlar ve hesaplayıcı <span aria-hidden="true">→</span></span>
-          </a>
-        </div>
-        <div class="hero-visual">
-          <div class="sculpture-stage" id="sculpture-stage" role="img" aria-label="Alvera logosunun altın A simgesi ve etrafında dönen ışık yörüngeleri">
-            <div class="sculpture-aura" aria-hidden="true"></div>
-            <div class="sculpture-fallback" aria-hidden="true">
-              <img class="sculpture-still" src="assets/alvera-3d-480.webp" srcset="assets/alvera-3d-480.webp 480w, assets/alvera-3d-760.webp 760w, assets/alvera-3d-1000.webp 1000w" sizes="(max-width: 900px) 60vw, 40vw" alt="" width="1000" height="914" fetchpriority="high" decoding="async" />
-            </div>
-            <canvas id="sculpture-canvas" aria-hidden="true"></canvas>
-          </div>
-          <div class="scene-caption"><button class="scene-motion" type="button">3D dönüşü başlat</button></div>
-        </div>
-      </section>
 
-      <section class="rates section-shell" id="fiyatlar" aria-labelledby="rates-title">
-        <div class="rates-grid">
-          <div class="rates-intro">
-            <p class="eyebrow">GÜNCEL PİYASA</p>
-            <h2 class="display-title" id="rates-title">Güncel <em>altın fiyatları.</em></h2>
-            <p class="body-copy">Gram, çeyrek, yarım ve diğer altın türlerinin alış ve satış değerlerini, son güncelleme bilgisiyle takip edin.</p>
-            <p class="rates-disclaimer">Gösterilen değerler bilgilendirme amaçlıdır ve anlık değişebilir. İşlem anındaki kesin fiyat için mağazamıza danışın.</p>
-            <nav class="rates-pages" aria-label="Altın fiyat sayfaları"><a href="/gram-altin-fiyati">Gram altın</a><a href="/ceyrek-altin-fiyati">Çeyrek altın</a><a href="/yarim-altin-fiyati">Yarım altın</a><a href="/tam-altin-fiyati">Tam altın</a><a href="/ata-altin-fiyati">Ata altın</a><a href="/has-altin-fiyati">Has altın</a><a href="/22-ayar-bilezik-fiyati">22 ayar bilezik</a></nav>
-          </div>
+        </div>
+        <div class="rates hero-prices" id="fiyatlar" aria-labelledby="rates-title">
+          <h2 class="sr-only" id="rates-title">Güncel altın fiyatları</h2>
           <div class="rates-panel">
             <div class="rates-panel-top"><span>GÜNCEL ALTIN FİYATLARI</span><span class="rates-pulse" aria-hidden="true"></span></div>
             <table class="rates-table">
               <thead><tr><th scope="col">ALTIN TÜRÜ</th><th scope="col">ALIŞ</th><th scope="col">SATIŞ</th></tr></thead>
               <tbody id="rates-body"><tr><td colspan="3" class="rates-loading">Fiyatlar yükleniyor...</td></tr></tbody>
             </table>
-            <form class="rates-calc" id="rates-calc" aria-labelledby="calc-title" hidden>
+            <details class="rates-calc-wrap"><summary>Gram hesaplayıcı</summary><form class="rates-calc" id="rates-calc" aria-labelledby="calc-title" hidden>
               <p class="rates-calc-title" id="calc-title">GRAM HESAPLAYICI</p>
               <div class="rates-calc-fields">
                 <label for="calc-karat">Ayar<select id="calc-karat"><option value="24">24 ayar (gram altın)</option><option value="22" selected>22 ayar</option><option value="18">18 ayar</option><option value="14">14 ayar</option></select></label>
@@ -164,11 +137,13 @@
               <div id="calc-result" class="rates-calc-result" role="status" aria-live="polite"></div>
               <p class="rates-calc-note">Bu bir fiyat teklifi değildir. İşçilik ve fire ayrıca eklenebilir; kesin değer için mağazamıza danışın.</p>
               <button type="button" class="rates-calc-ask" id="calc-ask" disabled>Bu miktar için mağazaya sor</button>
-            </form>
+            </form></details>
             <div class="rates-panel-bottom">
               <span id="rates-status" role="status" aria-live="polite">Güncel fiyatlar alınıyor</span>
             </div>
           </div>
+          <p class="rates-disclaimer">Gösterilen değerler bilgilendirme amaçlıdır ve anlık değişebilir. İşlem anındaki kesin fiyat için mağazamıza danışın.</p>
+          <nav class="rates-pages" aria-label="Altın fiyat sayfaları"><a href="/gram-altin-fiyati">Gram altın</a><a href="/ceyrek-altin-fiyati">Çeyrek altın</a><a href="/yarim-altin-fiyati">Yarım altın</a><a href="/tam-altin-fiyati">Tam altın</a><a href="/ata-altin-fiyati">Ata altın</a><a href="/has-altin-fiyati">Has altın</a><a href="/22-ayar-bilezik-fiyati">22 ayar bilezik</a></nav>
         </div>
       </section>
 

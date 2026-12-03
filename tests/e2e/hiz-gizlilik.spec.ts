@@ -43,18 +43,22 @@ test("'ı' harfi gereksiz yere latin-ext dosyasını indirtmez (CSS sırası)", 
   expect(files.some((f) => f.includes('italic-latin-ext'))).toBe(false);
 });
 
-test('3D kitaplık açılışta hiç indirilmez; logo hazır resim olarak görünür', async ({ page }) => {
+test('3D kitaplık açılışta hiç indirilmez; logo hazır resim olarak görünür', async ({ page, isMobile }) => {
   const urls: string[] = [];
   page.on('request', (request) => urls.push(request.url()));
   await page.goto('/', { waitUntil: 'networkidle' });
   await page.waitForTimeout(3500);
   expect(urls.some((u) => /three\.|scene\.js/.test(u))).toBe(false);
-  const still = page.locator('.sculpture-still');
-  await expect(still).toBeVisible();
-  expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  // Telefonda logo gizlidir (fiyat tablosu ilk ekrana sığsın); masaüstünde hazır resim olarak görünür.
+  const still = page.locator('.hero-logo');
+  if (isMobile) await expect(still).toBeHidden();
+  else {
+    await expect(still).toBeVisible();
+    expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
 });
 
-test('veri tasarrufu açıkken 3D kitaplık hiç indirilmez, SVG simge görünür kalır', async ({ page }) => {
+test('veri tasarrufu açıkken de 3D kitaplık indirilmez', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'connection', { value: { saveData: true, effectiveType: '4g' }, configurable: true });
   });
@@ -63,6 +67,5 @@ test('veri tasarrufu açıkken 3D kitaplık hiç indirilmez, SVG simge görünü
   await page.goto('/');
   await page.waitForTimeout(5000);
   expect(urls.some((url) => /three\./.test(url))).toBe(false);
-  await expect(page.locator('.sculpture-fallback img')).toBeVisible();
-  await expect(page.locator('#sculpture-stage')).not.toHaveClass(/is-ready/);
+  await expect(page.locator('#fiyatlar .rates-panel')).toBeVisible();
 });
