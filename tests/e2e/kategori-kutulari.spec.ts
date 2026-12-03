@@ -1,7 +1,7 @@
-// Ana sayfadaki kategori kutuları: sekiz kutu (Hediye ve Özel seçki dahil), düzen ve ürün geldiğinde fotoğrafa dönüşme.
+// Ana sayfadaki kategori kutuları: 14 kutu, hepsi kategori sayfasına gider; düzen ve ürün geldiğinde fotoğrafa dönüşme.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
-const KEYS = ['pirlanta', 'yuzuk', 'kolye', 'kupe', 'bileklik', 'bilezik', 'hediye', 'ozel'];
+const KEYS = ['yuzuk', 'kupe', 'kolye', 'bileklik', 'bilezik', 'gerdanlik', 'cocuk', 'zincir', 'kolyeucu', 'alyans', 'pirlanta', 'yatirim', 'hediye', 'ozel'];
 
 async function withProduct(page: Page, request: APIRequestContext, category: string) {
   const base = await (await request.get('/api/catalog')).json();
@@ -10,21 +10,20 @@ async function withProduct(page: Page, request: APIRequestContext, category: str
   await page.route('**/api/catalog', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...base, products: [product], media: [media] }) }));
 }
 
-test('sekiz kategori kutusu var; fotoğrafsız kutular markalı ve mağazaya yönlendirir', async ({ page }) => {
+test('14 kategori kutusu var; fotoğrafsız kutular markalı ve kategori sayfasına gider', async ({ page }) => {
   const catalog = page.waitForResponse('**/api/catalog');
   await page.goto('/');
   await catalog;
   const tiles = page.locator('.category-showcase [data-category-tile]');
-  await expect(tiles).toHaveCount(8);
+  await expect(tiles).toHaveCount(14);
   expect(await tiles.evaluateAll((els) => els.map((el) => (el as HTMLElement).dataset.categoryTile))).toEqual(KEYS);
 
   for (const [key, label] of [['hediye', 'Hediye'], ['ozel', 'Özel seçki']]) {
     const tile = page.locator(`[data-category-tile="${key}"]`);
     await expect(tile.locator('.category-label')).toHaveText(label);
-    await expect(tile.locator('.category-action')).toHaveText('Mağazaya sor');
+    await expect(tile.locator('.category-action')).toHaveText('Modelleri incele');
     await expect(tile.locator('.category-photo')).toHaveClass(/is-placeholder/);
-    await expect(tile).toHaveAttribute('href', /^https:\/\/wa\.me\/\d+\?text=/);
-    expect(decodeURIComponent((await tile.getAttribute('href'))!)).toContain(label);
+    await expect(tile).toHaveAttribute('href', `/kategori/${key}`);
   }
 });
 
@@ -43,7 +42,7 @@ test('düzen: masaüstünde 4×2, telefonda yatay kaydırma; sayfa taşmaz', asy
   } else {
     expect(layout.scrolls).toBe(false);
     expect(layout.rows).toBe(2);
-    expect(layout.perFirstRow).toBe(4);
+    expect(layout.perFirstRow).toBe(7);
   }
 });
 
@@ -60,11 +59,11 @@ test('Hediye kategorisine ürün gelince kutu fotoğrafa döner ve seçkiyi süz
   await expect(gift.locator('img')).toHaveAttribute('alt', 'Sentetik hediye seti');
 
   const special = page.locator('[data-category-tile="ozel"]');
-  await expect(special.locator('.category-action')).toHaveText('Mağazaya sor');
+  await expect(special.locator('.category-action')).toHaveText('Modelleri incele');
   await expect(special.locator('.category-photo')).toHaveClass(/is-placeholder/);
   await expect(page.locator('[data-category="ozel"]')).toHaveCount(0); // boş kategori için filtre düğmesi çıkmaz
 
   // Ürünü olan kutu kategori sayfasına gider; ürünü olmayan mağazaya yönlendirir.
   await expect(gift).toHaveAttribute('href', '/kategori/hediye');
-  await expect(special).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+  await expect(special).toHaveAttribute('href', '/kategori/ozel');
 });

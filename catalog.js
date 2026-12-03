@@ -44,28 +44,18 @@
       const coverId = catalog.taxonomy?.[key]?.cover;
       const cover = coverId && catalog.media.find(m => m.id === coverId);
       const photo = cover || (product && catalog.media.find(m => m.id === product.images[0]));
-      if (cover && !product) {
-        const image = tile.querySelector('img');
-        image.closest('.category-photo')?.classList.remove('is-placeholder');
-        image.src = cover.url;
-        image.removeAttribute('srcset');
-        image.alt = label;
-      }
-      if (photo && product) {
+      // Kapak (panelden) ya da kategorinin ilk ürününün fotoğrafı; ikisi de yoksa kutudaki temsilî görsel kalır.
+      if (photo) {
         const image = tile.querySelector('img');
         image.closest('.category-photo')?.classList.remove('is-placeholder');
         image.src = photo.url;
         image.removeAttribute('srcset');
         image.alt = cover ? label : product.name;
-        tile.querySelector('.category-action').textContent = 'Modelleri incele';
-        // Ürünü olan kategori kendi sayfasına gider (/kategori/<anahtar>); ürünü olmayan mağazaya yönlendirmeye devam eder.
-        tile.href = '/kategori/' + key;
-        tile.removeAttribute('target');
-        tile.removeAttribute('rel');
-      } else {
-        representative = true;
-        tile.href = wa('Merhaba, ' + label + ' modelleri hakkında bilgi almak istiyorum.');
-      }
+      } else representative = true;
+      // Her kutu kendi kategori sayfasına gider; WhatsApp düğmesi o sayfada.
+      tile.href = '/kategori/' + key;
+      tile.removeAttribute('target');
+      tile.removeAttribute('rel');
     });
     const note = document.querySelector('.category-photo-note');
     if (note) note.hidden = !representative;

@@ -61,3 +61,13 @@
 .rates-pages { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 16px; font-size: 13px; }
 .rates-pages a { color: #6b4a2c; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(107, 74, 44, .35); text-underline-offset: 3px; }
 .rates-pages a:hover, .rates-pages a:focus-visible { text-decoration-color: currentColor; }
+
+/* Kategori kutuları: 14 kategori — masaüstünde 7'li iki sıra */
+@media (min-width: 1100px) {
+  .category-showcase { grid-template-columns: repeat(7, minmax(0, 1fr)) !important; gap: 20px 12px !important; }
+  .category-tile .category-label { font-size: 17px !important; }
+  .category-tile .category-action { font-size: 11px; }
+}
+@media (min-width: 701px) and (max-width: 1099px) {
+  .category-showcase { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}

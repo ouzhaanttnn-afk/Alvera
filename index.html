@@ -43,13 +43,13 @@
     <script src="stats.js?v=20261101-stats" defer></script>
     <script src="visitor.js?v=20261002-refinement" defer></script>
     <script src="interface.js?v=20261003-interface" defer></script>
-    <script src="catalog.js?v=20261203-sayfa" defer></script>
+    <script src="catalog.js?v=20261204-kutular" defer></script>
     <script type="module" src="scene.js?v=20261204-etiket"></script>
   <link rel="stylesheet" href="/masak-entry.css" />
     <link rel="stylesheet" href="glass.css?v=20261031-liquid-v3" />
     <link rel="stylesheet" href="liquid.css?v=20261031-liquid-v5" />
     <script src="glass.js?v=20261031-liquid-v4" defer></script>
-    <link rel="stylesheet" href="refine.css?v=20261203-sayfa" />
+    <link rel="stylesheet" href="refine.css?v=20261204-kutular" />
   </head>
   <body>
     <div class="liquid-backdrop" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -186,37 +186,61 @@
         </div>
 
         <nav class="category-showcase" aria-label="Takı kategorileri">
-          <a class="category-tile" data-category-tile="pirlanta" data-category-label="Pırlanta" href="https://wa.me/905334853040?text=Merhaba%2C%20P%C4%B1rlanta%20modelleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
-            <span class="category-photo"><img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&amp;fit=crop&amp;w=480&amp;q=75" srcset="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&amp;fit=crop&amp;w=480&amp;q=75 480w, https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&amp;fit=crop&amp;w=800&amp;q=72 800w" sizes="(max-width: 700px) 46vw, 304px" alt="Mavi taşlı, pırlanta çevreli küpe; temsilî kategori görseli" width="320" height="360" loading="lazy" decoding="async" /></span>
-            <span class="category-label">Pırlanta</span><span class="category-action">Mağazaya sor</span>
-          </a>
-          <a class="category-tile" data-category-tile="yuzuk" data-category-label="Yüzük" href="https://wa.me/905334853040?text=Merhaba%2C%20Y%C3%BCz%C3%BCk%20modelleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
+          <a class="category-tile" data-category-tile="yuzuk" data-category-label="Yüzük" href="/kategori/yuzuk">
             <span class="category-photo"><img src="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&amp;fit=crop&amp;w=480&amp;q=75" srcset="https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&amp;fit=crop&amp;w=480&amp;q=75 480w, https://images.unsplash.com/photo-1605100804763-247f67b3557e?auto=format&amp;fit=crop&amp;w=800&amp;q=72 800w" sizes="(max-width: 700px) 46vw, 304px" alt="Taşlı yüzük; temsilî kategori görseli" width="320" height="360" loading="lazy" decoding="async" /></span>
-            <span class="category-label">Yüzük</span><span class="category-action">Mağazaya sor</span>
+            <span class="category-label">Yüzük</span><span class="category-action">Modelleri incele</span>
           </a>
-          <a class="category-tile" data-category-tile="kolye" data-category-label="Kolye" href="https://wa.me/905334853040?text=Merhaba%2C%20Kolye%20modelleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
-            <span class="category-photo"><img src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&amp;fit=crop&amp;w=480&amp;q=75" srcset="https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&amp;fit=crop&amp;w=480&amp;q=75 480w, https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&amp;fit=crop&amp;w=800&amp;q=72 800w" sizes="(max-width: 700px) 46vw, 304px" alt="İnce zincirli kolye; temsilî kategori görseli" width="320" height="360" loading="lazy" decoding="async" /></span>
-            <span class="category-label">Kolye</span><span class="category-action">Mağazaya sor</span>
-          </a>
-          <a class="category-tile" data-category-tile="kupe" data-category-label="Küpe" href="https://wa.me/905334853040?text=Merhaba%2C%20K%C3%BCpe%20modelleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
+          <a class="category-tile" data-category-tile="kupe" data-category-label="Küpe" href="/kategori/kupe">
             <span class="category-photo"><img src="https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&amp;fit=crop&amp;w=480&amp;q=75" srcset="https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&amp;fit=crop&amp;w=480&amp;q=75 480w, https://images.unsplash.com/photo-1617038220319-276d3cfab638?auto=format&amp;fit=crop&amp;w=800&amp;q=72 800w" sizes="(max-width: 700px) 46vw, 304px" alt="Altın halka küpe; temsilî kategori görseli" width="320" height="360" loading="lazy" decoding="async" /></span>
-            <span class="category-label">Küpe</span><span class="category-action">Mağazaya sor</span>
+            <span class="category-label">Küpe</span><span class="category-action">Modelleri incele</span>
           </a>
-          <a class="category-tile" data-category-tile="bileklik" data-category-label="Bileklik" href="https://wa.me/905334853040?text=Merhaba%2C%20Bileklik%20modelleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
+          <a class="category-tile" data-category-tile="kolye" data-category-label="Kolye" href="/kategori/kolye">
+            <span class="category-photo"><img src="https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&amp;fit=crop&amp;w=480&amp;q=75" srcset="https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&amp;fit=crop&amp;w=480&amp;q=75 480w, https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&amp;fit=crop&amp;w=800&amp;q=72 800w" sizes="(max-width: 700px) 46vw, 304px" alt="İnce zincirli kolye; temsilî kategori görseli" width="320" height="360" loading="lazy" decoding="async" /></span>
+            <span class="category-label">Kolye</span><span class="category-action">Modelleri incele</span>
+          </a>
+          <a class="category-tile" data-category-tile="bileklik" data-category-label="Bileklik" href="/kategori/bileklik">
             <span class="category-photo"><img src="https://images.unsplash.com/photo-1602173574767-37ac01994b2a?auto=format&amp;fit=crop&amp;w=480&amp;q=75" srcset="https://images.unsplash.com/photo-1602173574767-37ac01994b2a?auto=format&amp;fit=crop&amp;w=480&amp;q=75 480w, https://images.unsplash.com/photo-1602173574767-37ac01994b2a?auto=format&amp;fit=crop&amp;w=800&amp;q=72 800w" sizes="(max-width: 700px) 46vw, 304px" alt="Altın zincir bileklik; temsilî kategori görseli" width="320" height="360" loading="lazy" decoding="async" /></span>
-            <span class="category-label">Bileklik</span><span class="category-action">Mağazaya sor</span>
+            <span class="category-label">Bileklik</span><span class="category-action">Modelleri incele</span>
           </a>
-          <a class="category-tile" data-category-tile="bilezik" data-category-label="Bilezik" href="https://wa.me/905334853040?text=Merhaba%2C%20Bilezik%20modelleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
+          <a class="category-tile" data-category-tile="bilezik" data-category-label="Bilezik" href="/kategori/bilezik">
             <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
-            <span class="category-label">Bilezik</span><span class="category-action">Mağazaya sor</span>
+            <span class="category-label">Bilezik</span><span class="category-action">Modelleri incele</span>
           </a>
-          <a class="category-tile" data-category-tile="hediye" data-category-label="Hediye" href="https://wa.me/905334853040?text=Merhaba%2C%20Hediye%20modelleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
+          <a class="category-tile" data-category-tile="gerdanlik" data-category-label="Gerdanlık" href="/kategori/gerdanlik">
             <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
-            <span class="category-label">Hediye</span><span class="category-action">Mağazaya sor</span>
+            <span class="category-label">Gerdanlık</span><span class="category-action">Modelleri incele</span>
           </a>
-          <a class="category-tile" data-category-tile="ozel" data-category-label="Özel seçki" href="https://wa.me/905334853040?text=Merhaba%2C%20%C3%96zel%20se%C3%A7ki%20modelleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">
+          <a class="category-tile" data-category-tile="cocuk" data-category-label="Çocuk" href="/kategori/cocuk">
             <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
-            <span class="category-label">Özel seçki</span><span class="category-action">Mağazaya sor</span>
+            <span class="category-label">Çocuk</span><span class="category-action">Modelleri incele</span>
+          </a>
+          <a class="category-tile" data-category-tile="zincir" data-category-label="Zincir" href="/kategori/zincir">
+            <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
+            <span class="category-label">Zincir</span><span class="category-action">Modelleri incele</span>
+          </a>
+          <a class="category-tile" data-category-tile="kolyeucu" data-category-label="Kolye Ucu" href="/kategori/kolyeucu">
+            <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
+            <span class="category-label">Kolye Ucu</span><span class="category-action">Modelleri incele</span>
+          </a>
+          <a class="category-tile" data-category-tile="alyans" data-category-label="Alyans" href="/kategori/alyans">
+            <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
+            <span class="category-label">Alyans</span><span class="category-action">Modelleri incele</span>
+          </a>
+          <a class="category-tile" data-category-tile="pirlanta" data-category-label="Pırlanta" href="/kategori/pirlanta">
+            <span class="category-photo"><img src="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&amp;fit=crop&amp;w=480&amp;q=75" srcset="https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&amp;fit=crop&amp;w=480&amp;q=75 480w, https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&amp;fit=crop&amp;w=800&amp;q=72 800w" sizes="(max-width: 700px) 46vw, 304px" alt="Mavi taşlı, pırlanta çevreli küpe; temsilî kategori görseli" width="320" height="360" loading="lazy" decoding="async" /></span>
+            <span class="category-label">Pırlanta</span><span class="category-action">Modelleri incele</span>
+          </a>
+          <a class="category-tile" data-category-tile="yatirim" data-category-label="Yatırım Altınları" href="/kategori/yatirim">
+            <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
+            <span class="category-label">Yatırım Altınları</span><span class="category-action">Modelleri incele</span>
+          </a>
+          <a class="category-tile" data-category-tile="hediye" data-category-label="Hediye" href="/kategori/hediye">
+            <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
+            <span class="category-label">Hediye</span><span class="category-action">Modelleri incele</span>
+          </a>
+          <a class="category-tile" data-category-tile="ozel" data-category-label="Özel seçki" href="/kategori/ozel">
+            <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
+            <span class="category-label">Özel seçki</span><span class="category-action">Modelleri incele</span>
           </a>
         </nav>
         <p class="category-photo-note">Kategori görselleri temsilîdir. Güncel modelleri ve stok durumunu mağazamıza sorabilirsiniz.</p>
