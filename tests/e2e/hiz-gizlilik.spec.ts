@@ -43,15 +43,15 @@ test("'ı' harfi gereksiz yere latin-ext dosyasını indirtmez (CSS sırası)", 
   expect(files.some((f) => f.includes('italic-latin-ext'))).toBe(false);
 });
 
-test('3D kitaplık sayfa yüklendikten sonra indirilir, ilk çizimi yarıştırmaz', async ({ page }) => {
-  await page.goto('/');
-  await page.waitForFunction(() => performance.getEntriesByType('resource').some((e) => /three\.module/.test(e.name)), null, { timeout: 15000 });
-  const timing = await page.evaluate(() => ({
-    three: performance.getEntriesByType('resource').find((e) => /three\.module/.test(e.name))!.startTime,
-    loaded: (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming).loadEventStart,
-  }));
-  expect(timing.loaded).toBeGreaterThan(0);
-  expect(timing.three).toBeGreaterThanOrEqual(timing.loaded);
+test('3D kitaplık açılışta hiç indirilmez; logo hazır resim olarak görünür', async ({ page }) => {
+  const urls: string[] = [];
+  page.on('request', (request) => urls.push(request.url()));
+  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.waitForTimeout(3500);
+  expect(urls.some((u) => /three\.|scene\.js/.test(u))).toBe(false);
+  const still = page.locator('.sculpture-still');
+  await expect(still).toBeVisible();
+  expect(await still.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 });
 
 test('veri tasarrufu açıkken 3D kitaplık hiç indirilmez, SVG simge görünür kalır', async ({ page }) => {

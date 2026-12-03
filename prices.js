@@ -83,7 +83,31 @@
     body.replaceChildren(row);
   }
 
+  // İlk ekrandaki fiyat şeridi (has, gram, çeyrek): tabloyla aynı veriden, ek istek yapılmadan doldurulur.
+  const hero = document.querySelector('[data-hero-rates]');
+  const heroTime = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+  const safeAmount = text => { try { return amount(text); } catch { return 0; } };
+  function showHero(data) {
+    if (!hero) return;
+    for (const row of hero.querySelectorAll('[data-hero-code]')) {
+      const item = data.prices.find(p => p.code === row.dataset.heroCode);
+      row.hidden = !item;
+      if (!item) continue;
+      const buy = row.querySelector('[data-buy]'), sell = row.querySelector('[data-sell]');
+      const nextBuy = formatter.format(item.buy), nextSell = formatter.format(item.sell);
+      for (const [cell, text] of [[buy, nextBuy], [sell, nextSell]]) {
+        if (cell.textContent === text) continue;
+        const old = safeAmount(cell.textContent.replace(/[^\d.,]/g, ''));
+        cell.textContent = text;
+        if (old) { cell.classList.remove('rate-up', 'rate-down'); void cell.offsetWidth; cell.classList.add(safeAmount(text) > old ? 'rate-up' : 'rate-down'); }
+      }
+    }
+    const time = hero.querySelector('[data-hero-time]');
+    if (time) time.textContent = data.stale ? 'son alınan veri' : 'Canlı · ' + heroTime.format(new Date(lastLiveAt || data.timestamp));
+  }
+
   function showPrices(data) {
+    showHero(data);
     const before = shown;
     shown = new Map(data.prices.map(item => [item.code, [item.buy, item.sell]]));
     const rows = data.prices.map(item => {
@@ -229,7 +253,7 @@
       }
       if (!received && !pageAway) {
         connection = 'error';
-        if (!current) showEmpty('Fiyat bilgisine şu anda ulaşılamıyor.');
+        if (!current) { showEmpty('Fiyat bilgisine şu anda ulaşılamıyor.'); const t = hero?.querySelector('[data-hero-time]'); if (t) t.textContent = 'şu an alınamıyor'; }
       }
     } finally {
       busy = false;

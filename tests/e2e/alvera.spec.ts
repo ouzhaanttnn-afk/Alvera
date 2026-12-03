@@ -1,7 +1,11 @@
 import { test, expect } from '@playwright/test';
 test('Existing Alvera pages and catalog remain available', async ({ page, request }) => {
  await page.goto('/'); await expect(page).toHaveTitle(/Alvera Kuyumculuk/);
- await expect(page.getByRole('link',{name:'Form sayfasına git'})).toHaveAttribute('href','/masak-form');
+ // MASAK formuna açılır menüden ulaşılır (ana sayfadaki tanıtım kartı kaldırıldı).
+ await expect(page.locator('#site-menu a[href="/masak-form"]')).toHaveCount(1);
+ // Fiyat şeridi ilk ekranda; stok görsel ve 3D kitaplığı yok.
+ await expect(page.locator('[data-hero-rates]')).toBeVisible();
+ expect(await page.locator('img[src*="unsplash"]').count()).toBe(0);
  expect((await request.get('/assets/alvera-wordmark.svg')).status()).toBe(200);
  expect((await request.get('/api/catalog')).status()).toBe(200);
  expect((await request.get('/api/manage')).status()).toBe(401);

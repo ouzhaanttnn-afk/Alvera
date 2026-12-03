@@ -71,3 +71,60 @@
 @media (min-width: 701px) and (max-width: 1099px) {
   .category-showcase { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 }
+
+/* =====================================================================
+   Jüri bulguları (Aralık 2026): sade zemin, okunur yazılar, ilk ekranda fiyat
+   ===================================================================== */
+
+/* Sade zemin: kayan renk lekeleri ve imleç parıltısı kaldırıldı (şablon görünümü + gereksiz çizim yükü). */
+.liquid-backdrop span, .pointer-glow { display: none !important; }
+
+/* Arama için asıl başlık (h1) üstteki kısa satırdır; slogan aynı görünümde paragraf olarak kalır. */
+h1.hero-kicker { margin: 0 0 16px; font-size: 13px; font-weight: 700; line-height: 1.5; letter-spacing: .14em; text-transform: uppercase; }
+.hero-kicker-link { display: inline-block; padding: 12px 0; }
+
+/* Logo: hazır resim (3D yalnızca düğmeyle yüklenir). */
+.sculpture-fallback .sculpture-still { width: auto; height: 96%; max-width: 100%; object-fit: contain; filter: none; }
+
+/* İlk ekrandaki fiyat şeridi */
+.hero-rates { display: block; width: 100%; max-width: 470px; margin-top: 24px; padding: 14px 18px 12px; border-radius: 20px; text-decoration: none; color: #2f241d; text-align: left;
+  background: rgba(255, 252, 247, .86); border: 1px solid rgba(122, 84, 48, .18); box-shadow: 0 14px 32px -22px rgba(70, 42, 24, .5); }
+.hero-rates:focus-visible { outline: 2px solid #70472f; outline-offset: 3px; }
+.hero-rates-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; font: 600 13px/1.4 'Manrope', sans-serif; color: #5e4a3d; }
+.hero-rates-head > span:first-child { font: 500 20px/1.2 'Cormorant Garamond', Georgia, serif; color: #2f241d; }
+.hero-rates-grid { display: grid; }
+.hero-rates-cols, .hero-rate { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; align-items: baseline; }
+.hero-rates-cols { padding-bottom: 2px; font: 700 11.5px/1.4 'Manrope', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6a5547; }
+.hero-rates-cols > span:not(:first-child), .hero-rate b { min-width: 7.2ch; text-align: right; }
+.hero-rate { padding: 8px 0; border-top: 1px solid rgba(122, 84, 48, .14); font-family: 'Manrope', sans-serif; }
+.hero-rate[hidden] { display: none; }
+.hero-rate > span { font-size: 15px; font-weight: 600; }
+.hero-rate b { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; border-radius: 6px; }
+.hero-rate b + b { color: #6b3d22; }
+.hero-rates-more { display: block; margin-top: 6px; padding-top: 8px; border-top: 1px solid rgba(122, 84, 48, .14); font: 700 14px/1.4 'Manrope', sans-serif; color: #6b3d22; }
+.hero-rates:hover .hero-rates-more { text-decoration: underline; }
+.hero-rate b.rate-up { animation: rate-up 2.4s ease-out; }
+.hero-rate b.rate-down { animation: rate-down 2.4s ease-out; }
+@media (max-width: 900px) {
+  .hero-rates { max-width: none; margin-inline: auto; }
+  .hero-rate b { font-size: 16px; }
+}
+
+/* Okunabilirlik: telefonda 10–11 px etiketler büyütüldü, fiyat rakamları en az 16 px. */
+#rates-body td { font-size: max(16px, 1em) !important; font-variant-numeric: tabular-nums; }
+#rates-body th { font-size: max(15px, 1em) !important; }
+@media (max-width: 700px) {
+  .hero-kicker, #icerik .eyebrow { font-size: 12px !important; }
+  .collection-end span { font-size: 12px !important; }
+  .contact-dock a span { font-size: 13.5px; }
+}
+
+/* Dokunma alanları: fiyat sayfası bağlantıları 44 px yüksekliğinde düğmeler. */
+.rates-pages { gap: 8px !important; }
+.rates-pages a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(107, 74, 44, .28); background: rgba(255, 252, 247, .7); text-decoration: none !important; font-size: 14px !important; }
+
+/* Menü açıkken başlığın cam katmanı kapatma (X) düğmesini örtüyordu. */
+.menu-open .site-header { background: transparent !important; background-image: none !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.menu-open .site-header::before { opacity: 0 !important; }
+/* Telefonda fiyat şeridi ilk ekrana sığsın: aynı işi gören "Canlı fiyatlar" düğmesi gizlenir. */
+@media (max-width: 900px) { .hero-secondary { display: none !important; } .hero-actions { margin-top: 18px; } .hero-rates { margin-top: 16px; } }

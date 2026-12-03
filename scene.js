@@ -264,7 +264,7 @@ async function createSculpture() {
 
   // Logo varsayılan olarak durağandır (tek kare çizilir): sürekli dönmesi cihazları yavaşlatıyordu.
   // Ziyaretçi "3D dönüşü başlat" düğmesiyle döndürebilir.
-  let paused = true;
+  let paused = !wantMotion;
   let visible = true;
   let contextLost = false;
   let frame = 0, last = 0, time = 0;
@@ -431,20 +431,10 @@ function constrainedConnection() {
   const connection = navigator.connection;
   return !!connection && (connection.saveData === true || /(^|-)2g$/.test(connection.effectiveType || ''));
 }
-if (stage && canvas) {
-  if (constrainedConnection()) {
-    if (motionButton) motionButton.hidden = true;
-  } else {
-    // Sayfa (görseller, yazı tipleri, fiyatlar) yüklendikten sonra boşta başlar; yüklenme uzarsa 3 sn'de yine başlar.
-    let started = false;
-    const begin = () => {
-      if (started) return;
-      started = true;
-      if ('requestIdleCallback' in window) window.requestIdleCallback(startSculpture, { timeout: 2500 });
-      else window.setTimeout(startSculpture, 300);
-    };
-    if (document.readyState === 'complete') begin();
-    else window.addEventListener('load', begin, { once: true });
-    window.setTimeout(begin, 3000);
-  }
+// Açılışta 3D kitaplığı (~700 KB) yüklenmez: logonun hazır resmi (sculpture-still) gösterilir.
+// 3D yalnızca "3D dönüşü başlat"a basılınca yüklenir ve dönmeye başlar (telefon ve tablette düğme gizlidir).
+let wantMotion = false;
+if (stage && canvas && motionButton) {
+  if (constrainedConnection()) motionButton.hidden = true;
+  else motionButton.addEventListener('click', () => { wantMotion = true; motionButton.textContent = '3D yükleniyor…'; startSculpture(); }, { once: true });
 }
