@@ -24,3 +24,23 @@ Vercel'de ozel `alvera-catalog` deposu `BLOB_STORE_ID`, herkese acik `alvera-pho
 Katalog degisiklikleri kayit revizyonuyla yapilir. Iki sekme ayni kaydi degistirirse biri 409 hatasi alir; eski kayit yeni bilgiyi sessizce ezmez. Public API yalnizca yayindaki urunleri ve bunlarda kullanilan fotoğraflari dondurur. Depolama yoksa yonetim kapali kalir; serverless gecici diski kalici depo olarak kullanilmaz.
 
 Yerel gelistirme: `npm install`, `npm run dev`. Yerel veriler `.local-data/` altinda kalir ve Git'e gitmez. `npm run build` yalnizca herkese acik dosyalari `dist/` altina kopyalar. Sunucu kodlari, sifre dosyalari ve `.env` dosyalari bu ciktida yoktur.
+
+## Kategoriler, alt kategoriler ve kapak fotoğrafları
+
+1. Önce **Fotoğraflar** bölümünden kapak olarak kullanacağınız fotoğrafları yükleyin.
+2. **Kategoriler** bölümünde her kategori için **Kategori kapağı** seçin. Kapak, ana sayfadaki kategori kutusunda ve kategori sayfasının üstünde görünür.
+3. **+ Alt kategori ekle** ile alt kategori açın (ör. Yüzük → Tektaş, Alyans, Beştaş). Oklarla sıralayın, × ile silin. İsterseniz alt kategoriye de kapak verin.
+4. **Kategorileri kaydet**'e basın. Her alt kategorinin sitede kendi sayfası olur: `/kategori/yuzuk/tektas` gibi.
+5. Ürün eklerken veya düzenlerken kategoriyi seçince **Alt kategori** kutusu çıkar; ürünü oradan alt kategoriye bağlayın.
+
+Notlar:
+- Alt kategorinin adresi ilk kayıtta addan oluşur ve sabit kalır; adını sonradan değiştirseniz de bağlantılar bozulmaz.
+- Bir alt kategoriyi silerseniz içindeki ürünler silinmez; kategoride kalır, yalnızca alt kategorileri boşalır.
+- İçinde yayımlanmış ürün olmayan kategori/alt kategori sayfası "yakında" yazar ve arama motorlarına kapalı tutulur.
+
+## Arama motorları için
+
+- Her yayımlanan ürünün kendi sayfası olur: `/urun/<ürün-adı>-<kod>`. Ürün adını ve açıklamasını açık yazın (ör. "22 ayar burma bilezik 20 gr").
+- Fiyat sayfaları: `/altin-fiyatlari`, `/gram-altin-fiyati`, `/ceyrek-altin-fiyati`, `/yarim-altin-fiyati`, `/tam-altin-fiyati`, `/ata-altin-fiyati`, `/has-altin-fiyati`, `/22-ayar-bilezik-fiyati`.
+- Ürün yayımladığınızda, yayından aldığınızda veya arşivlediğinizde site, IndexNow ile Bing ve Yandex'e otomatik haber verir.
+- Site haritası: `https://www.alverakuyumculuk.com/sitemap.xml`.

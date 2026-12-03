@@ -19,3 +19,16 @@
 @media (max-width:640px){.prices-preview{min-width:520px;font-size:13px}.prices-preview th,.prices-preview td{padding:9px 8px;white-space:nowrap}}
 .prices-preview small.was{display:none}
 @media (max-width:640px){.prices-preview{min-width:0}.prices-preview th:nth-child(2),.prices-preview th:nth-child(3),.prices-preview td:nth-child(2),.prices-preview td:nth-child(3){display:none}.prices-preview th:first-child{white-space:normal}.prices-preview small.was{display:block;font-size:11px;font-weight:500;color:var(--muted)}}
+.taxonomy-list{display:grid;gap:16px;margin:16px 0 96px}
+.taxonomy-card{display:grid;gap:14px}
+.taxonomy-card header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.taxonomy-card header>div{display:flex;align-items:center;gap:12px}
+.taxonomy-card h2{margin:0}
+.taxonomy-count{font-size:12px;font-weight:700;color:var(--muted)}
+.taxonomy-thumb{width:48px;height:48px;border-radius:10px;object-fit:cover;flex:none;background:rgba(177,139,70,.12)}
+.taxonomy-thumb.is-empty{display:inline-block;border:1px dashed var(--line)}
+.taxonomy-subs{display:grid;gap:10px}
+.taxonomy-sub{display:grid;grid-template-columns:48px minmax(0,1.3fr) minmax(0,1fr) auto auto;gap:10px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:14px}
+.taxonomy-actions{display:flex;gap:6px}
+.taxonomy-actions button{min-width:40px;min-height:40px}
+@media (max-width:720px){.taxonomy-sub{grid-template-columns:48px minmax(0,1fr)}.taxonomy-sub label{grid-column:2}.taxonomy-count,.taxonomy-actions{grid-column:2}}

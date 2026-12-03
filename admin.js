@@ -19,10 +19,11 @@
     dirty = false;
     document.querySelectorAll('.view').forEach(el => { el.hidden = el.id !== 'view-' + name; });
     document.querySelectorAll('[data-view]').forEach(el => { if (el.dataset.view === name) el.setAttribute('aria-current','page'); else el.removeAttribute('aria-current'); });
-    $('#view-kicker').textContent = {products:'SEÇKİ',media:'FOTOĞRAFLAR',stats:'ZİYARETLER',settings:'MAĞAZA BİLGİLERİ',prices:'FİYAT AYARLARI',security:'GÜVENLİK VE YEDEK'}[name];
+    $('#view-kicker').textContent = {products:'SEÇKİ',media:'FOTOĞRAFLAR',stats:'ZİYARETLER',settings:'MAĞAZA BİLGİLERİ',prices:'FİYAT AYARLARI',categories:'KATEGORİLER',security:'GÜVENLİK VE YEDEK'}[name];
     if (name === 'settings') fillSettings();
     if (name === 'stats') loadStats();
     if (name === 'prices') loadPrices();
+    if (name === 'categories') { draft = null; renderTaxonomy(); }
   }
   const number = value => Number(value || 0).toLocaleString('tr-TR');
   async function loadStats() {
@@ -62,6 +63,7 @@
   function openEditor(product) {
     const form = $('#product-form'); form.reset(); photos = [...(product?.images || [])];
     for (const key of ['id','name','category','sku','metal','description']) if (product) form.elements[key].value = product[key] || '';
+    fillSubs(form.elements.category.value, product?.sub || '');
     form.elements.visible.checked = !!product?.visible;
     $('#editor-title').textContent = product ? 'Ürünü düzenle' : 'Yeni ürün'; $('#editor-error').textContent = ''; editing = false; renderPhotos(); $('#product-editor').showModal();
   }
@@ -259,6 +261,50 @@
     if (!priceInfo?.previous || !confirm('Bir önceki fiyat ayarlarına dönülsün mü?')) return;
     try { const saved = await api('prices-undo', {}); priceInfo = {...priceInfo, ...saved}; dirty = false; fillPrices(); notice('Önceki ayarlara dönüldü. Sitede en geç 1 dakika içinde görünür.'); }
     catch (error) { notice(error.message, true); }
+  });
+  // ---- Kategoriler: kapak fotoğrafı ve alt kategoriler ----
+  let draft = null;
+  const subsOf = key => (data.taxonomy?.[key]?.subs || []);
+  function fillSubs(category, selected) {
+    const select = $('#product-sub'), subs = subsOf(category);
+    select.innerHTML = '<option value="">Seçilmedi</option>' + subs.map(s => `<option value="${escape(s.key)}">${escape(s.name)}</option>`).join('');
+    select.value = subs.some(s => s.key === selected) ? selected : '';
+    $('#product-sub-label').hidden = !subs.length;
+  }
+  $('#product-form').elements.category.addEventListener('change', event => fillSubs(event.target.value, ''));
+  const mediaOptions = selected => '<option value="">Kapak yok</option>' + data.media.slice().reverse().map(m => `<option value="${m.id}"${m.id === selected ? ' selected' : ''}>${escape(m.name || 'Fotoğraf')}</option>`).join('');
+  const thumb = id => { const m = data.media.find(x => x.id === id); return m ? `<img class="taxonomy-thumb" src="${escape(m.url)}" alt="" />` : '<span class="taxonomy-thumb is-empty" aria-hidden="true"></span>'; };
+  function renderTaxonomy() {
+    if (!draft) { draft = {}; for (const key of Object.keys(names)) { const t = data.taxonomy?.[key] || {}; draft[key] = { cover: t.cover || '', subs: (t.subs || []).map(s => ({ ...s })) }; } }
+    $('#taxonomy-list').innerHTML = Object.keys(names).map(key => {
+      const t = draft[key], count = data.products.filter(p => p.category === key && !p.archived).length;
+      const rows = t.subs.map((sub, i) => `<div class="taxonomy-sub" data-cat="${key}" data-index="${i}">${thumb(sub.cover)}<label>Alt kategori adı<input data-field="name" value="${escape(sub.name)}" maxlength="40" required /></label><label>Kapak<select data-field="cover">${mediaOptions(sub.cover)}</select></label><span class="taxonomy-count">${data.products.filter(p => p.category === key && p.sub === sub.key && !p.archived).length} ürün</span><div class="taxonomy-actions"><button type="button" data-sub-move="-1" aria-label="${escape(sub.name)} alt kategorisini yukarı taşı">↑</button><button type="button" data-sub-move="1" aria-label="${escape(sub.name)} alt kategorisini aşağı taşı">↓</button><button type="button" data-sub-remove aria-label="${escape(sub.name)} alt kategorisini sil">×</button></div></div>`).join('');
+      return `<article class="panel taxonomy-card" data-cat="${key}"><header><div>${thumb(t.cover)}<h2>${escape(names[key])}</h2><span class="taxonomy-count">${count} ürün</span></div><a href="/kategori/${key}" target="_blank" rel="noopener">Sayfayı aç ↗</a></header><label>Kategori kapağı<select data-cat-cover>${mediaOptions(t.cover)}</select></label><div class="taxonomy-subs">${rows || '<p class="empty-copy">Henüz alt kategori yok.</p>'}</div><button type="button" class="secondary" data-sub-add>+ Alt kategori ekle</button></article>`;
+    }).join('');
+  }
+  $('#taxonomy-list').addEventListener('input', event => {
+    const el = event.target, card = el.closest('[data-cat]'); if (!card || !draft) return;
+    dirty = true;
+    if (el.matches('[data-cat-cover]')) { draft[card.dataset.cat].cover = el.value; renderTaxonomy(); return; }
+    const row = el.closest('.taxonomy-sub'); if (!row) return;
+    const sub = draft[row.dataset.cat].subs[+row.dataset.index];
+    sub[el.dataset.field] = el.value;
+    if (el.dataset.field === 'cover') renderTaxonomy();
+    // Taşı/sil düğmelerinin ekran okuyucu etiketleri yazılan adla güncellenir.
+    if (el.dataset.field === 'name') { const n = el.value || 'Adsız'; row.querySelector('[data-sub-move="-1"]').setAttribute('aria-label', n + ' alt kategorisini yukarı taşı'); row.querySelector('[data-sub-move="1"]').setAttribute('aria-label', n + ' alt kategorisini aşağı taşı'); row.querySelector('[data-sub-remove]').setAttribute('aria-label', n + ' alt kategorisini sil'); }
+  });
+  $('#taxonomy-list').addEventListener('click', event => {
+    const b = event.target.closest('button'); if (!b || !draft) return;
+    const card = b.closest('.taxonomy-card'), list = draft[card.dataset.cat].subs, row = b.closest('.taxonomy-sub'), i = row ? +row.dataset.index : -1;
+    if (b.matches('[data-sub-add]')) { if (list.length >= 24) return notice('Bir kategoride en fazla 24 alt kategori olabilir.', true); list.push({ name: '', cover: '' }); dirty = true; renderTaxonomy(); card.parentElement.querySelector(`.taxonomy-card[data-cat="${card.dataset.cat}"] .taxonomy-sub:last-child input`)?.focus(); return; }
+    if (b.matches('[data-sub-move]')) { const j = i + +b.dataset.subMove; if (j < 0 || j >= list.length) return; [list[i], list[j]] = [list[j], list[i]]; dirty = true; renderTaxonomy(); return; }
+    if (b.matches('[data-sub-remove]')) { const name = list[i].name || 'Bu alt kategori'; const used = data.products.filter(p => p.category === card.dataset.cat && p.sub && p.sub === list[i].key).length; if (!confirm(name + ' silinsin mi?' + (used ? ' İçindeki ' + used + ' ürün kategoride kalır, alt kategorisi boşalır.' : ''))) return; list.splice(i, 1); dirty = true; renderTaxonomy(); }
+  });
+  $('#taxonomy-save').addEventListener('click', async () => {
+    if (!draft) return;
+    const button = $('#taxonomy-save'); button.disabled = true;
+    try { setData(await api('taxonomy', { revision: data.revision, taxonomy: draft })); draft = null; dirty = false; renderTaxonomy(); notice('Kategoriler kaydedildi. Sitede en geç 1 dakika içinde görünür.'); }
+    catch (error) { notice(error.message, true); } finally { button.disabled = false; }
   });
   window.addEventListener('beforeunload',event=>{if(dirty||editing||uploading){event.preventDefault();event.returnValue='';}});
   api('session').then(start).catch(error=>{if(!error.message.includes('giriş'))$('#login-error').textContent=error.message.includes('Oturumunuz')?'':error.message;});
