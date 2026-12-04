@@ -27,8 +27,26 @@ test('14 kategori kutusu var; fotoğrafsız kutular markalı ve kategori sayfas�
   }
 });
 
-test('düzen: masaüstünde 4×2, telefonda yatay kaydırma; sayfa taşmaz', async ({ page, isMobile }) => {
+test('ürün yokken kutular ve kategori bağlantıları gizlidir; "yakında" bloğu görünür', async ({ page }) => {
+  const catalog = page.waitForResponse('**/api/catalog');
   await page.goto('/');
+  await catalog;
+  await expect(page.locator('[data-cat-soon]')).toBeVisible();
+  await expect(page.locator('.category-showcase')).toBeHidden();
+  await expect(page.locator('.home-cats')).toBeHidden();
+  await expect(page.locator('.search-toggle')).toBeHidden();
+  await expect(page.locator('[data-soon-whatsapp]')).toHaveAttribute('href', /^https:\/\/wa\.me\//);
+});
+
+test('düzen: her kategoride ürün varken masaüstünde 7×2, telefonda yatay kaydırma; sayfa taşmaz', async ({ page, request, isMobile }) => {
+  const base = await (await request.get('/api/catalog')).json();
+  const media = { id: '11111111-1111-4111-8111-111111111111', url: '/assets/alvera-logo.png', name: 'sentetik', type: 'image/png', width: 1010, height: 360 };
+  const products = KEYS.map((category, i) => ({ id: `0000000${i.toString(16)}-2222-4222-8222-222222222222`, name: 'Sentetik ' + category, category, images: [media.id], description: '', metal: '', sku: '', visible: true, archived: false, order: i }));
+  await page.route('**/api/catalog', (route) => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...base, products, media: [media] }) }));
+  const loaded = page.waitForResponse('**/api/catalog');
+  await page.goto('/');
+  await loaded;
+  await expect(page.locator('.home-cats')).toBeVisible();
   await page.locator('.category-showcase').scrollIntoViewIfNeeded();
   const layout = await page.evaluate(() => {
     const box = document.querySelector('.category-showcase') as HTMLElement;
@@ -59,8 +77,9 @@ test('Hediye kategorisine ürün gelince kutu fotoğrafa döner ve seçkiyi süz
   await expect(gift.locator('img')).toHaveAttribute('alt', 'Sentetik hediye seti');
 
   const special = page.locator('[data-category-tile="ozel"]');
-  await expect(special.locator('.category-action')).toHaveText('Modelleri incele');
-  await expect(special.locator('.category-photo')).toHaveClass(/is-placeholder/);
+  await expect(special).toBeHidden(); // ürünü olmayan kategori kutusu gösterilmez
+  await expect(page.locator('.home-cats a[data-cat-link="hediye"]')).toBeVisible();
+  await expect(page.locator('.home-cats a[data-cat-link="ozel"]')).toBeHidden();
   await expect(page.locator('[data-category="ozel"]')).toHaveCount(0); // boş kategori için filtre düğmesi çıkmaz
 
   // Ürünü olan kutu kategori sayfasına gider; ürünü olmayan mağazaya yönlendirir.

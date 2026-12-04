@@ -19,6 +19,8 @@
     <meta name="twitter:description" content="Canlı altın fiyatları: gram, çeyrek, yarım, teklik, ata ve has altın alış-satış. Fiyatlar otomatik yenilenir. Alvera Kuyumculuk, Natoyolu Mamak/Ankara." />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <title>Canlı Altın Fiyatları | Alvera Kuyumculuk Mamak, Ankara</title>
+    <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fonts/cormorant-garamond-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="fonts.css?v=20261101-order" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="theme.css" />
@@ -38,17 +40,17 @@
     <meta property="og:image" content="https://www.alverakuyumculuk.com/assets/alvera-og.png" />
     <script src="script.js?v=20261002-refinement" defer></script>
   <script src="navigation.js?v=20261003-interface" defer></script>
-  <script src="prices.js?v=20261204-serit" defer></script>
+  <script src="prices.js?v=20261205-bag" defer></script>
     <script src="stats.js?v=20261101-stats" defer></script>
     <script src="visitor.js?v=20261002-refinement" defer></script>
     <script src="interface.js?v=20261003-interface" defer></script>
-    <script src="catalog.js?v=20261204-kutular" defer></script>
+    <script src="catalog.js?v=20261205-gizle" defer></script>
     <!-- 3D sahne (scene.js + three.js) açılışta yüklenmez; logo hazır resim (assets/alvera-3d-*.webp) olarak gösterilir. -->
   <link rel="stylesheet" href="/masak-entry.css" />
     <link rel="stylesheet" href="glass.css?v=20261031-liquid-v3" />
     <link rel="stylesheet" href="liquid.css?v=20261031-liquid-v5" />
     <script src="glass.js?v=20261031-liquid-v4" defer></script>
-    <link rel="stylesheet" href="refine.css?v=20261205-duzen" />
+    <link rel="stylesheet" href="refine.css?v=20261205-son" />
   </head>
   <body>
     <div class="liquid-backdrop" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
@@ -64,7 +66,7 @@
         <a href="#koleksiyon">Seçki</a><a href="#fiyatlar">Altın fiyatları</a><a href="/altin-fiyatlari">Fiyat sayfası</a><a href="#iletisim">Mağazamız</a>
       </nav>
       <div class="header-actions">
-        <button class="search-toggle" type="button" aria-label="Seçkide ara" aria-haspopup="dialog" aria-controls="site-search-dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+        <button class="search-toggle" type="button" hidden aria-label="Seçkide ara" aria-haspopup="dialog" aria-controls="site-search-dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         <a class="header-call" href="tel:+903123902425">BİZİ ARAYIN</a>
         <button class="menu-toggle" type="button" aria-label="Menüyü aç" aria-controls="site-menu" aria-expanded="false">
           <span class="menu-toggle-text">MENÜ</span><span class="menu-icon" aria-hidden="true"><i></i><i></i></span>
@@ -78,11 +80,11 @@
         <div class="menu-groups">
           <div class="menu-group"><p class="menu-group-label">KEŞFEDİN</p>
             <a href="#baslangic">Ana sayfa</a><a href="#koleksiyon">Mücevher seçkisi</a><a href="#fiyatlar">Altın fiyatları</a>
-            <a href="#hikaye">Hikâye</a><a href="#iletisim">Mağazamız</a><a href="#sorular">Bilgi ve destek</a><a href="/masak-form">MASAK Form</a>
+            <a href="/altin-fiyatlari">Fiyat sayfaları</a><a href="#iletisim">Mağazamız</a><a href="#sorular">Bilgi ve destek</a><a class="menu-minor" href="/masak-form">MASAK Form</a>
           </div>
-          <div class="menu-group"><p class="menu-group-label">KATEGORİLER</p>
+          <div class="menu-group"><p class="menu-group-label" data-cat-label hidden>KATEGORİLER</p>
             <div class="menu-categories">
-              <a href="/kategori/yuzuk">Yüzük</a><a href="/kategori/kupe">Küpe</a><a href="/kategori/kolye">Kolye</a><a href="/kategori/bileklik">Bileklik</a><a href="/kategori/bilezik">Bilezik</a><a href="/kategori/gerdanlik">Gerdanlık</a><a href="/kategori/cocuk">Çocuk</a><a href="/kategori/zincir">Zincir</a><a href="/kategori/kolyeucu">Kolye Ucu</a><a href="/kategori/alyans">Alyans</a><a href="/kategori/pirlanta">Pırlanta</a><a href="/kategori/yatirim">Yatırım Altınları</a>
+              <a href="/kategori/yuzuk" data-cat-link="yuzuk" hidden>Yüzük</a><a href="/kategori/kupe" data-cat-link="kupe" hidden>Küpe</a><a href="/kategori/kolye" data-cat-link="kolye" hidden>Kolye</a><a href="/kategori/bileklik" data-cat-link="bileklik" hidden>Bileklik</a><a href="/kategori/bilezik" data-cat-link="bilezik" hidden>Bilezik</a><a href="/kategori/gerdanlik" data-cat-link="gerdanlik" hidden>Gerdanlık</a><a href="/kategori/cocuk" data-cat-link="cocuk" hidden>Çocuk</a><a href="/kategori/zincir" data-cat-link="zincir" hidden>Zincir</a><a href="/kategori/kolyeucu" data-cat-link="kolyeucu" hidden>Kolye Ucu</a><a href="/kategori/alyans" data-cat-link="alyans" hidden>Alyans</a><a href="/kategori/pirlanta" data-cat-link="pirlanta" hidden>Pırlanta</a><a href="/kategori/yatirim" data-cat-link="yatirim" hidden>Yatırım Altınları</a>
             </div>
             <div class="menu-contact"><a href="tel:+903123902425">0312 390 24 25</a><a href="https://wa.me/905334853040" target="_blank" rel="noopener noreferrer">WhatsApp ile iletişim</a></div>
           </div>
@@ -107,7 +109,7 @@
 
     <main id="icerik">
       <section class="hero" id="baslangic" aria-labelledby="hero-title">
-        <nav class="home-cats" aria-label="Kategoriler"><div class="home-cats-inner"><a href="/kategori/yuzuk">Yüzük</a><a href="/kategori/kupe">Küpe</a><a href="/kategori/kolye">Kolye</a><a href="/kategori/bileklik">Bileklik</a><a href="/kategori/bilezik">Bilezik</a><a href="/kategori/gerdanlik">Gerdanlık</a><a href="/kategori/cocuk">Çocuk</a><a href="/kategori/zincir">Zincir</a><a href="/kategori/kolyeucu">Kolye Ucu</a><a href="/kategori/alyans">Alyans</a><a href="/kategori/pirlanta">Pırlanta</a><a href="/kategori/yatirim">Yatırım Altınları</a><a href="/kategori/ozel">Koleksiyon</a></div></nav>
+        <nav class="home-cats" aria-label="Kategoriler" hidden><div class="home-cats-inner"><a href="/kategori/yuzuk" data-cat-link="yuzuk" hidden>Yüzük</a><a href="/kategori/kupe" data-cat-link="kupe" hidden>Küpe</a><a href="/kategori/kolye" data-cat-link="kolye" hidden>Kolye</a><a href="/kategori/bileklik" data-cat-link="bileklik" hidden>Bileklik</a><a href="/kategori/bilezik" data-cat-link="bilezik" hidden>Bilezik</a><a href="/kategori/gerdanlik" data-cat-link="gerdanlik" hidden>Gerdanlık</a><a href="/kategori/cocuk" data-cat-link="cocuk" hidden>Çocuk</a><a href="/kategori/zincir" data-cat-link="zincir" hidden>Zincir</a><a href="/kategori/kolyeucu" data-cat-link="kolyeucu" hidden>Kolye Ucu</a><a href="/kategori/alyans" data-cat-link="alyans" hidden>Alyans</a><a href="/kategori/pirlanta" data-cat-link="pirlanta" hidden>Pırlanta</a><a href="/kategori/yatirim" data-cat-link="yatirim" hidden>Yatırım Altınları</a><a href="/kategori/hediye" data-cat-link="hediye" hidden>Hediye</a><a href="/kategori/ozel" data-cat-link="ozel" hidden>Koleksiyon</a></div></nav>
         <div class="hero-glow" aria-hidden="true"></div>
         <div class="hero-copy">
           <h1 class="eyebrow hero-kicker" id="hero-title"><a href="#fiyatlar" class="hero-kicker-link">Canlı altın fiyatları · Mamak / Ankara kuyumcu</a></h1>
@@ -161,7 +163,11 @@
           <p class="body-copy">Yüzük, kolye, küpe ve bileklik modellerimizi kategoriye göre keşfedin. Güncel fiyat ve stok bilgisi için mağazamızla iletişime geçin.</p>
         </div>
 
-        <nav class="category-showcase" aria-label="Takı kategorileri">
+        <div class="category-soon" data-cat-soon hidden>
+          <p>Modellerimiz çok yakında burada. O zamana kadar güncel modelleri WhatsApp'tan sorabilir, Instagram'da görebilir ya da mağazamıza uğrayabilirsiniz.</p>
+          <div><a class="text-link hero-link" data-soon-whatsapp href="https://wa.me/905334853040?text=Merhaba%2C%20modelleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener noreferrer">WHATSAPP'TAN SORUN</a><a class="text-link hero-secondary" href="https://www.instagram.com/alvera_kuyumculuk/" target="_blank" rel="noopener noreferrer">INSTAGRAM</a></div>
+        </div>
+        <nav class="category-showcase" hidden aria-label="Takı kategorileri">
           <a class="category-tile" data-category-tile="yuzuk" data-category-label="Yüzük" href="/kategori/yuzuk">
             <span class="category-photo is-placeholder"><img src="assets/alvera-monogram.svg" alt="" width="320" height="360" loading="lazy" decoding="async" /></span>
             <span class="category-label">Yüzük</span><span class="category-action">Modelleri incele</span>
@@ -245,14 +251,6 @@
             <a class="visitor-request-link" id="visitor-request-link" href="https://wa.me/905334853040" target="_blank" rel="noopener noreferrer">WhatsApp ile iletişim <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
             <p class="visitor-request-note">Seçim yapmak sipariş oluşturmaz. Görüşme WhatsApp’ta açılır.</p>
           </div>
-        </div>
-      </section>
-
-      <section class="manifesto" id="hikaye" aria-labelledby="manifesto-title">
-        <div class="manifesto-inner section-shell">
-          <p class="eyebrow reveal">ANLAMLI HEDİYELER</p>
-          <h2 class="reveal" id="manifesto-title">Bir hediye.<br /><em>Yıllarca sizinle.</em></h2>
-          <div class="manifesto-bottom reveal"><span class="manifesto-rule" aria-hidden="true"></span><p>Bir yıldönümü, bir doğum günü ya da kendinize ayırdığınız bir an. Hediye seçiminizde tarzı, kullanım alışkanlıklarını ve bütçeyi birlikte değerlendiriyoruz.</p></div>
         </div>
       </section>
 

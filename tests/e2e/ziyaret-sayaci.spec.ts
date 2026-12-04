@@ -50,6 +50,8 @@ test.describe('Ziyaretçi tarafı', () => {
       await page.locator(selector).first().dispatchEvent('click');
     }
     await page.locator('.hero-title').click(); // iletişim bağlantısı değil
+    // Hesaplayıcı açılır-kapanır bölümde; bu testte tıklamalar engellendiği için doğrudan açılır.
+    await page.locator('.rates-calc-wrap').evaluate((d) => { (d as HTMLDetailsElement).open = true; });
     await page.locator('#calc-grams').fill('10');
     await page.locator('#calc-ask').dispatchEvent('click');
     await expect.poll(() => seen.map((s) => s.event)).toEqual(['view', 'whatsapp', 'call', 'directions', 'instagram', 'calculator']);

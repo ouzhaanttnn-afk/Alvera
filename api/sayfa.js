@@ -5,7 +5,7 @@ import { catalog, defaults, categories, publicCatalog } from '../lib/catalog.js'
 import { SITE, CATEGORY_ORDER, PRICE_PAGES, escapeHtml as e, jsonLd, productPath, productSlug, findProductBySlug } from '../lib/site.js';
 import { currentPrices } from './prices.js';
 
-const ASSET_V = '20261204';
+const ASSET_V = '20261205';
 const trMoney = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const trTime = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
 
@@ -59,7 +59,8 @@ function header(settings) {
 }
 
 function tabs(data, current) {
-  const links = CATEGORY_ORDER.filter((k) => categories[k]).map((k) => {
+  // Yalnızca yayımlanmış ürünü olan kategoriler (ve açık olan sayfa) menüde görünür: boş sayfaya bağlantı verilmez.
+  const links = CATEGORY_ORDER.filter((k) => categories[k] && (k === current || data.products.some((p) => p.category === k))).map((k) => {
     const count = data.products.filter((p) => p.category === k).length;
     return `<a class="k-nav-link" href="/kategori/${k}"${k === current ? ' aria-current="page"' : ''}>${e(categories[k])}${count ? `<span class="k-nav-count">${count}</span>` : ''}</a>`;
   }).join('');
@@ -77,8 +78,17 @@ function priceLinks(current = '') {
   return `<nav class="k-pricelinks" aria-label="Altın fiyat sayfaları"><p class="k-eyebrow">ALTIN FİYATLARI</p><div>${links}</div></nav>`;
 }
 
+function dock(settings) {
+  const tel = String(settings.phone || '').replace(/[^\d+]/g, '');
+  return `<nav class="k-dock" aria-label="Mağazaya hızlı ulaşın">
+  <a class="k-dock-primary" href="https://wa.me/${e(settings.whatsapp || '905334853040')}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  <a href="tel:${e(tel)}">Ara</a>
+  <a href="${e(settings.mapsUrl || defaults.settings.mapsUrl)}" target="_blank" rel="noopener noreferrer">Yol tarifi</a>
+</nav>`;
+}
+
 function footer(settings, priceSlug) {
-  return `<footer class="k-footer k-footer-rich">
+  return dock(settings) + `<footer class="k-footer k-footer-rich">
   ${priceLinks(priceSlug)}
   <div class="k-store">
     <p class="k-eyebrow">MAĞAZAMIZ</p>
@@ -232,6 +242,12 @@ ${hero}
 ${table}
 <p class="k-note">Gösterilen değerler bilgilendirme amaçlıdır ve anlık değişebilir. İşlem anındaki kesin fiyat için mağazamıza danışın. Ziynet ve takılarda işçilik ayrıca eklenebilir.</p>
 <p class="k-cta"><a class="k-button" href="${e(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp'tan fiyat sor</a> <a class="k-link" href="tel:${e(String(data.settings.phone || '').replace(/[^\d+]/g, ''))}">Mağazayı ara</a></p>
+<section class="k-info">
+  <h2>${e(meta.code ? meta.short : 'Altın')} fiyatı nasıl oluşur?</h2>
+  <p>Altın fiyatları, uluslararası ons altın fiyatına ve dolar kuruna bağlı olarak gün içinde değişir. <strong>Alış</strong>, mağazanın sizden aldığı fiyattır; <strong>satış</strong>, mağazanın size sattığı fiyattır. ${e(meta.note || 'Gram altın 24 ayar, bilezik ve ziynet altınları 22 ayardır.')}</p>
+  <h2>Mamak'ta ${e(meta.code ? meta.short.toLocaleLowerCase('tr-TR') : 'altın')} almak ya da bozdurmak için</h2>
+  <p>Alvera Kuyumculuk, ${e(data.settings.address || defaults.settings.address)} adresindedir. Buradaki fiyatlar bilgilendirme amaçlıdır; işlem anındaki kesin fiyatı ve stok durumunu öğrenmek için ${e(data.settings.phone || '')} numarasını arayabilir ya da WhatsApp'tan yazabilirsiniz.</p>
+</section>
 </main>
 ${footer(data.settings, slug)}`;
   return page({ title, description, path: '/' + slug, body, jsonld: [bc.ld, webpage], scripts: prices ? ['/fiyat-sayfa.js'] : [] });

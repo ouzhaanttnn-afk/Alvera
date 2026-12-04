@@ -114,7 +114,9 @@
       const row = document.createElement('tr');
       const label = document.createElement('th');
       label.scope = 'row';
-      label.textContent = item.name;
+      // Satır adı, o altın türünün fiyat sayfasına bağlanır.
+      const page = { HAS: 'has-altin-fiyati', PGA: 'gram-altin-fiyati', PC: 'ceyrek-altin-fiyati', PY: 'yarim-altin-fiyati', PT: 'tam-altin-fiyati', PA: 'ata-altin-fiyati', PB: '22-ayar-bilezik-fiyati' }[item.code];
+      if (page) { const link = document.createElement('a'); link.href = '/' + page; link.textContent = item.name; label.append(link); } else label.textContent = item.name;
       row.append(label);
       [item.buy, item.sell].forEach((value, index) => {
         const cell = document.createElement('td');

@@ -52,11 +52,22 @@
         image.removeAttribute('srcset');
         image.alt = cover ? label : product.name;
       } else representative = true;
-      // Her kutu kendi kategori sayfasına gider; WhatsApp düğmesi o sayfada.
+      // Ürünü olmayan kategorinin kutusu gösterilmez (boş sayfaya çıkmasın); ilk ürün yayımlanınca kendiliğinden görünür.
+      tile.hidden = !product;
       tile.href = '/kategori/' + key;
       tile.removeAttribute('target');
       tile.removeAttribute('rel');
     });
+    // Boş kategori bağlantıları (üst şerit, menü) ve arama, ürün olana kadar gizli kalır.
+    const used = new Set(catalog.products.map(p => p.category));
+    document.querySelectorAll('[data-cat-link]').forEach(link => { link.hidden = !used.has(link.dataset.catLink); });
+    const any = used.size > 0;
+    const bar = document.querySelector('.home-cats'); if (bar) bar.hidden = !any;
+    const label = document.querySelector('[data-cat-label]'); if (label) label.hidden = !any;
+    const showcase = document.querySelector('.category-showcase'); if (showcase) showcase.hidden = !any;
+    const soon = document.querySelector('[data-cat-soon]'); if (soon) soon.hidden = any;
+    const search = document.querySelector('.search-toggle'); if (search) search.hidden = !any;
+    const discover = document.querySelector('.hero-link[href="#koleksiyon"]'); if (discover && !any) { discover.textContent = "WHATSAPP'TAN YAZIN"; discover.href = wa('Merhaba, bilgi almak istiyorum.'); discover.target = '_blank'; discover.rel = 'noopener noreferrer'; }
     const note = document.querySelector('.category-photo-note');
     if (note) note.hidden = !representative;
   }
@@ -110,3 +121,5 @@
   window.addEventListener('popstate',()=>{const id=new URL(location.href).searchParams.get('urun');if(id&&catalog)showProduct(id,false);else if(dialog?.open)dialog.close();});
   fetch('/api/catalog',{signal:AbortSignal.timeout(10000)}).then(response=>{if(!response.ok)throw new Error();return response.json();}).then(value=>{catalog=value;applySettings(value.settings);if(value.products.length){createTools();render();const id=new URL(location.href).searchParams.get('urun');if(id)showProduct(id,false);} categoryNavigation();document.dispatchEvent(new CustomEvent('alvera:catalog-ready',{detail:value})); }).catch(()=>{document.dispatchEvent(new Event('alvera:catalog-unavailable'));/* Keep the original site and prices available if the catalog is offline. */});
 })();
+// Katalog alınamazsa da bölüm boş kalmasın: "yakında / WhatsApp'tan sorun" bloğu gösterilir.
+document.addEventListener('alvera:catalog-unavailable', () => { const soon = document.querySelector('[data-cat-soon]'); if (soon) soon.hidden = false; });

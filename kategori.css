@@ -192,3 +192,23 @@ a { color: inherit; }
   .k-brand img { height: 38px; }
   .k-card-code { font-size: 15px !important; }
 }
+
+/* ---------- Jüri 2. tur: iletişim çubuğu, büyük dokunma alanları, kontrast ---------- */
+:root { --k-gold: #8a5f17; }
+.k-eyebrow { font-size: 12px; }
+.k-nav-price { color: #7a4f12; }
+.k-pricelinks div { gap: 4px 6px; }
+.k-pricelinks a, .k-store a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 15px; }
+.k-store p { font-size: 15px; }
+.k-ptable tbody th a { display: block; padding: 6px 0; margin: -6px 0; }
+.k-crumbs a, .k-crumbs span { padding: 8px 0; }
+.k-dock { display: none; }
+@media (max-width: 900px) {
+  body { padding-bottom: 84px; }
+  .k-dock { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 6; display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 6px; padding: 7px; border-radius: 999px; background: #fffaf3; border: 1px solid var(--k-line); box-shadow: 0 14px 32px -16px rgba(60, 36, 20, .55); }
+  .k-dock a { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 700; color: var(--k-ink); }
+  .k-dock .k-dock-primary { background: linear-gradient(180deg, #7b4f2e, var(--k-brown)); color: #fffaf3; }
+}
+.k-info { max-width: 720px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--k-line); }
+.k-info h2 { margin: 18px 0 6px; font: 500 clamp(24px, 3vw, 30px)/1.2 var(--k-serif); }
+.k-info p { margin: 0; color: var(--k-muted); font-size: 16px; }
